@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+  <circle cx="300" cy="300" r="280" stroke="#C5A15E" stroke-width="2.5"/>
+  <circle cx="300" cy="300" r="268" stroke="#C5A15E" stroke-opacity=".7" stroke-width="1" stroke-dasharray="4 7"/>
+  <circle cx="300" cy="300" r="228" stroke="#C5A15E" stroke-opacity=".65" stroke-width="1.5"/>
+  <defs>
+    <path id="watermark-text-top" d="M 90,300 A 210,210 0 0,1 510,300"/>
+    <path id="watermark-text-bottom" d="M 510,300 A 210,210 0 0,1 90,300"/>
+  </defs>
+  <g fill="#C5A15E" font-family="Georgia, serif" font-size="17" font-weight="700" letter-spacing="5">
+    <text text-anchor="middle"><textPath href="#watermark-text-top" startOffset="50%">FIAT JUSTITIA RUAT CAELUM</textPath></text>
+    <text text-anchor="middle"><textPath href="#watermark-text-bottom" startOffset="50%">LEX • AEQUITAS • JUSTITIA</textPath></text>
+  </g>
+  <g fill="#C5A15E">
+    <path d="m300 54 5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1 5-12Z"/>
+    <path d="m300 546 5-12 13-1-10-8 3-13-11 7-11-7 3 13-10 8 13 1 5 12Z"/>
+    <circle cx="83" cy="300" r="4"/>
+    <circle cx="517" cy="300" r="4"/>
+  </g>
+  <path d="m300 130 102 36v83c0 91-37 151-102 191-65-40-102-100-102-191v-83l102-36Z" stroke="#C5A15E" stroke-width="3"/>
+  <g stroke="#C5A15E" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M300 190v190m-82-132h164m-82 0 4-36m-4 36-49 57m-33-57-28 64m28-64 33 64m131-64-49 57m49-57 28 64m-28-64-33 64" stroke-width="5"/>
+    <path d="M200 314c6 25 48 25 56 0m18 0c6 25 48 25 56 0m18 0c6 25 48 25 56 0M258 383h84m-65 18h46" stroke-width="4"/>
+    <path d="M278 189h44m-35-16h26" stroke-width="3"/>
+  </g>
+  <circle cx="300" cy="190" r="6" fill="#C5A15E"/>
+</svg>

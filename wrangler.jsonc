@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "garwah-law-chamber",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-24",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "garwah-law-chamber",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "CASE_DOCUMENTS",
+      "bucket_name": "garwah-law-chamber-documents"
+    }
+  ],
+  "vars": {
+    "NEXTJS_ENV": "production"
+  },
+  "triggers": {
+    "crons": [
+      "0 13 * * *",
+      "0 14 * * *"
+    ]
+  }
+}
