@@ -10,7 +10,74 @@ import { WhatsAppIcon } from '@/components/WhatsAppLink';
 const FACEBOOK_URL = 'https://www.facebook.com/yasir.habib.98';
 const CONTACT_NUMBER = '+923012940749';
 const CONTACT_DISPLAY = '+92 301 2940749';
-const WHATSAPP_URL = 'https://wa.me/923012940749?text=Hello%2C%20I%20would%20like%20to%20contact%20Garwah%20Law%20Chamber.';
+const CONTACT_EMAIL = 'maheryasirhabib54@gmail.com';
+const WHATSAPP_URL = 'https://wa.me/923012940749?text=Hello%2C%20I%20would%20like%20to%20contact%20Garwah%20Law%20Chambers.';
+const CHAMBERS = [
+  {
+    en: 'Garwah Law Chambers, District & Session Courts, Layyah, Punjab, Pakistan.',
+    ur: 'گڑواہ لا چیمبرز، ڈسٹرکٹ اینڈ سیشن کورٹس، لیہ، پنجاب، پاکستان۔',
+  },
+  {
+    en: 'Chamber No. 20, Zakariya Block, District Courts, Multan.',
+    ur: 'چیمبر نمبر 20، زکریا بلاک، ڈسٹرکٹ کورٹس، ملتان۔',
+  },
+  {
+    en: 'Suit No. 125, Metro Plaza, CMH Chowk, opposite Shell Petrol Pump, Multan Cantt.',
+    ur: 'سوٹ نمبر 125، میٹرو پلازہ، سی ایم ایچ چوک، شیل پیٹرول پمپ کے سامنے، ملتان کینٹ۔',
+  },
+];
+
+const PRACTICE_AREAS = [
+  {
+    title: { en: 'Criminal defence & prosecution', ur: 'فوجداری دفاع و استغاثہ' },
+    description: {
+      en: 'Trial defence and prosecution, pre-arrest and post-arrest bail, and criminal appeals and revisions before the Court of Session and High Court.',
+      ur: 'مقدمات میں دفاع و استغاثہ، قبل از گرفتاری اور بعد از گرفتاری ضمانت، اور عدالتِ سیشن و ہائی کورٹ میں فوجداری اپیلیں اور نظرثانی۔',
+    },
+  },
+  {
+    title: { en: 'Civil & land revenue', ur: 'دیوانی و مال گزاری' },
+    description: {
+      en: 'Declaration, possession, partition and specific relief; mutation matters and appeals before the Board of Revenue, Punjab.',
+      ur: 'اعلانیہ دعوے، قبضہ، تقسیم اور مخصوص داد رسی؛ انتقال کے معاملات اور بورڈ آف ریونیو پنجاب میں اپیلیں۔',
+    },
+  },
+  {
+    title: { en: 'Constitutional & service', ur: 'آئینی و سروس معاملات' },
+    description: {
+      en: 'Constitutional petitions under Article 199 and service, pension and employment matters before the Lahore High Court.',
+      ur: 'آئین کے آرٹیکل 199 کے تحت آئینی درخواستیں، اور لاہور ہائی کورٹ میں سروس، پنشن اور ملازمت کے معاملات۔',
+    },
+  },
+  {
+    title: { en: 'Family law', ur: 'عائلی قانون' },
+    description: {
+      en: 'Dissolution, dower, maintenance, custody and guardianship before the Family and District Courts.',
+      ur: 'فیملی اور ڈسٹرکٹ کورٹس میں تنسیخِ نکاح، حق مہر، نان و نفقہ، حضانت اور سرپرستی کے معاملات۔',
+    },
+  },
+  {
+    title: { en: 'Commercial & banking', ur: 'تجارتی و بینکاری معاملات' },
+    description: {
+      en: 'Recovery and contractual disputes before the Banking Courts, with advisory work informed by commercial-law study.',
+      ur: 'بینکاری عدالتوں میں ریکوری اور معاہداتی تنازعات، نیز تجارتی قانون کے مطالعے پر مبنی قانونی مشاورت۔',
+    },
+  },
+  {
+    title: { en: 'Employment & labour', ur: 'ملازمت و محنت کے معاملات' },
+    description: {
+      en: 'Employment-contract and whistle-blower claims before the Labour Courts, an area also examined in counsel’s LL.M. thesis.',
+      ur: 'لیبر کورٹس میں ملازمت کے معاہدوں اور مفادِ عامہ میں انکشاف کرنے والوں کے دعوے؛ یہ موضوع وکیل کے ایل ایل ایم مقالے میں بھی زیرِ مطالعہ رہا۔',
+    },
+  },
+  {
+    title: { en: 'Succession & inheritance', ur: 'جانشینی و وراثت' },
+    description: {
+      en: 'Succession certificates, letters of administration and inheritance partition under the Succession Act, 1925.',
+      ur: 'Succession Act, 1925 کے تحت جانشینی سرٹیفکیٹ، خطوطِ انتظام اور وراثتی تقسیم کے معاملات۔',
+    },
+  },
+];
 
 type PortfolioIconName = 'conversation' | 'courthouse' | 'education' | 'work' | 'mail' | 'phone';
 
@@ -234,12 +301,12 @@ export function PortfolioHome() {
     <>
       <section className="portfolio-hero">
         <div className="portfolio-hero-copy">
-          <p className="portfolio-eyebrow"><span /> {ur ? 'وکیل · گڑواہ لا چیمبر' : 'ADVOCATE · GARWAH LAW CHAMBER'}</p>
-          <h1>{ur ? <>ایڈووکیٹ<br /><em>ماہر یاسر</em><br />حبیب گڑواہ</> : <>Advocate<br /><em>Maher Yasir</em><br />Habeeb Garwah</>}</h1>
+          <p className="portfolio-eyebrow"><span /> {ur ? 'ایڈووکیٹ ہائی کورٹ · گڑواہ لا چیمبرز' : 'ADVOCATE HIGH COURT · GARWAH LAW CHAMBERS'}</p>
+          <h1>{ur ? <><em>ماہر یاسر حبیب</em><br />گڑواہ</> : <><em>Maher Yasir</em><br />Habib Garwah</>}</h1>
           <p className="portfolio-intro">
             {ur
-              ? 'دیوانی اور فوجداری معاملات میں قانونی مشاورت اور وکالت۔'
-              : 'Thoughtful legal counsel and representation in civil and criminal matters.'}
+              ? 'پنجاب بار کونسل میں 2015 اور لاہور ہائی کورٹ، ملتان بینچ میں 2017 سے اندراج۔ جنوبی پنجاب میں ٹرائل اور اپیلیٹ پریکٹس۔'
+              : 'Enrolled with the Punjab Bar Council in 2015 and the Lahore High Court, Multan Bench, in 2017. Trial and appellate practice across South Punjab.'}
           </p>
           <div className="portfolio-actions">
             <a className="portfolio-primary" href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer">
@@ -254,7 +321,7 @@ export function PortfolioHome() {
         <div className="portfolio-hero-image">
           <Image
             src="/advocate-portrait.png"
-            alt={ur ? 'عدالتی لباس میں ایڈووکیٹ ماہر یاسر حبیب گڑواہ' : 'Advocate Maher Yasir Habeeb Garwah in court attire'}
+            alt={ur ? 'عدالتی لباس میں ایڈووکیٹ ہائی کورٹ ماہر یاسر حبیب گڑواہ' : 'Advocate High Court Maher Yasir Habib Garwah in court attire'}
             width={831}
             height={768}
             priority
@@ -269,16 +336,13 @@ export function PortfolioHome() {
           <h2>{ur ? <>واضح مشاورت۔<br /><em>پُرعزم وکالت۔</em></> : <>Clear counsel.<br /><em>Committed advocacy.</em></>}</h2>
         </div>
         <div className="portfolio-practice-list">
-          <article>
-            <span className="portfolio-number">01</span>
-            <div><h3>{ur ? 'دیوانی امور' : 'Civil practice'}</h3><p>{ur ? 'دیوانی معاملات میں قانونی مشاورت اور نمائندگی۔' : 'Legal counsel and representation for civil matters.'}</p></div>
-            <span className="portfolio-arrow" aria-hidden="true">↗</span>
-          </article>
-          <article>
-            <span className="portfolio-number">02</span>
-            <div><h3>{ur ? 'فوجداری امور' : 'Criminal practice'}</h3><p>{ur ? 'فوجداری معاملات میں وکالت اور نمائندگی۔' : 'Advocacy and representation in criminal matters.'}</p></div>
-            <span className="portfolio-arrow" aria-hidden="true">↗</span>
-          </article>
+          {PRACTICE_AREAS.map((area, index) => (
+            <article key={area.title.en}>
+              <span className="portfolio-number">{String(index + 1).padStart(2, '0')}</span>
+              <div><h3>{ur ? area.title.ur : area.title.en}</h3><p>{ur ? area.description.ur : area.description.en}</p></div>
+              <span className="portfolio-arrow" aria-hidden="true">↗</span>
+            </article>
+          ))}
         </div>
       </section>
 
@@ -287,13 +351,13 @@ export function PortfolioHome() {
           <p className="portfolio-eyebrow"><span /> {ur ? 'چیمبر کا تعارف' : 'ABOUT THE CHAMBER'}</p>
           <h2>{ur ? <>ہر معاملے کے لیے<br /><em>سوچ سمجھ کر رہنمائی۔</em></> : <>A considered approach<br /><em>to every matter.</em></>}</h2>
           <p>{ur
-            ? 'گڑواہ لا چیمبر قانونی مشاورت اور وکالت کے لیے ایک پیشہ ورانہ رابطہ فراہم کرتا ہے۔'
-            : 'Garwah Law Chamber provides a professional point of contact for legal counsel and advocacy.'}</p>
+            ? 'گڑواہ لا چیمبرز لیہ اور ملتان سے جنوبی پنجاب میں ٹرائل اور اپیلیٹ پریکٹس کرتا ہے۔'
+            : 'Garwah Law Chambers practises from Layyah and Multan, appearing in trial and appellate matters across South Punjab.'}</p>
           <Link className="portfolio-text-link" href="/about">{ur ? 'مزید جانیے' : 'Learn more'} <span aria-hidden="true">→</span></Link>
         </div>
         <div className="portfolio-home-about-note">
           <span className="portfolio-note-mark" aria-hidden="true">G</span>
-          <p>{ur ? 'دیوانی اور فوجداری پریکٹس' : 'Civil & Criminal Practice'}</p>
+          <p>{ur ? 'ہائی کورٹ وکیل · پنجاب' : 'Advocate High Court · Punjab'}</p>
         </div>
       </section>
 
@@ -331,8 +395,8 @@ export function PortfolioHome() {
         <p className="portfolio-eyebrow"><span /> {ur ? 'عام سوالات' : 'COMMON QUESTIONS'}</p>
         <h2>{ur ? 'ابتدائی معلومات' : 'Before you get in touch'}</h2>
         <details>
-          <summary>{ur ? 'چیمبر کن معاملات میں کام کرتا ہے؟' : 'What areas does the chamber handle?'}</summary>
-          <p>{ur ? 'چیمبر کی پریکٹس میں دیوانی اور فوجداری معاملات شامل ہیں۔ ہر معاملے کا جائزہ اس کے اپنے حقائق کے مطابق ہوتا ہے۔' : 'The chamber handles civil and criminal matters. Each enquiry is considered on its own facts.'}</p>
+          <summary>{ur ? 'کن شعبوں میں پریکٹس ہے؟' : 'What areas does the chamber handle?'}</summary>
+          <p>{ur ? 'فوجداری، دیوانی و مال گزاری، آئینی و سروس، عائلی، تجارتی و بینکاری، ملازمت و محنت، اور جانشینی و وراثت کے معاملات۔' : 'Criminal, civil and land revenue, constitutional and service, family, commercial and banking, employment and labour, and succession matters.'}</p>
         </details>
         <details>
           <summary>{ur ? 'رابطے سے پہلے کیا تیار رکھوں؟' : 'What should I prepare before contacting the chamber?'}</summary>
@@ -361,58 +425,81 @@ export function PortfolioAbout() {
     <div className="portfolio-page">
       <PageIntro
         eyebrow={ur ? 'چیمبر کا تعارف' : 'ABOUT THE CHAMBER'}
-        title={ur ? <>ایڈووکیٹ ماہر یاسر<br /><em>حبیب گڑواہ</em></> : <>Advocate Maher Yasir<br /><em>Habeeb Garwah</em></>}
-        lead={ur ? 'گڑواہ لا چیمبر میں دیوانی اور فوجداری معاملات کے لیے قانونی مشاورت اور وکالت۔' : 'Legal counsel and representation in civil and criminal matters at Garwah Law Chamber.'}
+        title={ur ? <>ایڈووکیٹ ہائی کورٹ<br /><em>ماہر یاسر حبیب گڑواہ</em></> : <>Advocate High Court<br /><em>Maher Yasir Habib Garwah</em></>}
+        lead={ur
+          ? 'پنجاب بار کونسل میں 2015 اور لاہور ہائی کورٹ، ملتان بینچ میں 2017 سے اندراج۔ جنوبی پنجاب میں فوجداری، دیوانی، عائلی اور مال گزاری مقدمات کی ٹرائل و اپیلیٹ پریکٹس؛ لاہور ہائی کورٹ میں آئینی اور سروس معاملات میں پیشی۔'
+          : 'Enrolled with the Punjab Bar Council in 2015 and the Lahore High Court, Multan Bench, in 2017. Trial and appellate practice across South Punjab in criminal, civil, family and revenue matters, with appearances before the Lahore High Court in constitutional and service matters.'}
       />
       <section className="portfolio-about-grid">
-        <article className="portfolio-info-card">
-          <span className="portfolio-info-icon"><PortfolioIcon name="conversation" /></span>
-          <h2>{ur ? 'قانونی مشاورت' : 'Legal counsel'}</h2>
-          <p>{ur ? 'معاملے کو سمجھنے، دستیاب معلومات کا جائزہ لینے اور ممکنہ اگلے اقدامات پر بات کرنے کے لیے واضح گفتگو۔' : 'A clear conversation to understand the matter, review available information, and discuss possible next steps.'}</p>
-        </article>
-        <article className="portfolio-info-card">
-          <span className="portfolio-info-icon"><PortfolioIcon name="courthouse" /></span>
-          <h2>{ur ? 'دیوانی اور فوجداری پریکٹس' : 'Civil & criminal practice'}</h2>
-          <p>{ur ? 'چیمبر کی پریکٹس میں دیوانی اور فوجداری معاملات شامل ہیں۔ ہر معاملے کا جائزہ اس کے مخصوص حقائق کے مطابق کیا جاتا ہے۔' : 'The chamber’s practice includes civil and criminal matters. Each matter is considered on its own facts.'}</p>
-        </article>
         <article className="portfolio-info-card">
           <span className="portfolio-info-icon"><PortfolioIcon name="education" /></span>
           <h2>{ur ? 'تعلیم' : 'Education'}</h2>
           <ul className="portfolio-profile-list">
-            <li>{ur ? 'بی پی پی یونیورسٹی، لندن، برطانیہ — کلاس 2017' : 'BPP University London, United Kingdom — Class of 2017'}</li>
-            <li>{ur ? 'اللہ دین اینڈ کمپنی — ایڈووکیٹس اینڈ لیگل کنسلٹنٹس' : 'Allah Din & Co. - Advocates & Legal Consultants'}</li>
-            <li>{ur ? 'ملتان پبلک اسکول، ملتان' : 'Multan Public School Multan'}</li>
-            <li>{ur ? 'لیہ پبلک اسکول، لیہ' : 'Layyah Public School Layyah'}</li>
+            <li>{ur ? 'ایل ایل ایم، بی پی پی یونیورسٹی، برطانیہ (2017): تجارتی قانون، کارپوریٹ فنانس، چینی مالیات و سرمایہ کاری، اسلامی کاروباری قانون۔' : 'LL.M., BPP University, UK (2017): Commercial Law, Corporate Finance, Chinese Finance & Investment, and Islamic Business Law.'}</li>
+            <li>{ur ? 'ایل ایل ایم مقالہ: سیٹی بجانے کے معاملے میں ملازمت کے معاہدوں میں ملازم اور آجر کے حقوق کا تحفظ۔' : 'LL.M. thesis: the protection of employee and employer rights in employment contracts in a whistle-blowing case.'}</li>
+            <li>{ur ? 'ایل ایل بی، بہاؤالدین زکریا یونیورسٹی، ملتان (2014)' : 'LL.B., Bahauddin Zakariya University, Multan (2014)'}</li>
+            <li>{ur ? 'بی اے، بہاؤالدین زکریا یونیورسٹی، ملتان (2011)' : 'B.A., Bahauddin Zakariya University, Multan (2011)'}</li>
+          </ul>
+        </article>
+        <article className="portfolio-info-card">
+          <span className="portfolio-info-icon"><PortfolioIcon name="courthouse" /></span>
+          <h2>{ur ? 'پیشہ ورانہ حیثیت' : 'Professional standing'}</h2>
+          <ul className="portfolio-profile-list">
+            <li>{ur ? 'پنجاب بار کونسل — ایڈووکیٹ کے طور پر اندراج، 2015۔' : 'Punjab Bar Council — enrolled as an Advocate in 2015.'}</li>
+            <li>{ur ? 'لاہور ہائی کورٹ، ملتان بینچ — ایڈووکیٹ ہائی کورٹ، 2017۔' : 'Lahore High Court, Multan Bench — Advocate High Court, 2017.'}</li>
+            <li>{ur ? 'ہائی کورٹ بار ایسوسی ایشن، ملتان — ایگزیکٹو ممبر، 2018۔' : 'High Court Bar Association, Multan — Executive Member, 2018.'}</li>
+            <li>{ur ? 'ڈسٹرکٹ بار ایسوسی ایشن، لیہ — ممبر، 2015 سے۔' : 'District Bar Association, Layyah — Member since 2015.'}</li>
           </ul>
         </article>
         <article className="portfolio-info-card">
           <span className="portfolio-info-icon"><PortfolioIcon name="work" /></span>
-          <h2>{ur ? 'پیشہ ورانہ تجربہ' : 'Work experience'}</h2>
+          <h2>{ur ? 'تدریس اور زبانیں' : 'Teaching & languages'}</h2>
           <ul className="portfolio-profile-list">
-            <li>{ur ? 'ہائی کورٹ ملتان — وکیل' : 'High Court Multan — Lawyer'}</li>
-            <li>{ur ? 'جولیا اینڈ رانا سولیسیٹرز — انٹرن شپ، 11 اپریل 2020' : 'JULIA & RANA Solicitors — Internship, 11 April 2020'}</li>
+            <li>{ur ? 'گِلانی لا کالج، بی زیڈ یو، ملتان — قانون کے لیکچرار (2018؛ 2025–26)۔' : 'Gillani Law College, BZU, Multan — Lecturer in Law (2018; 2025–26).'}</li>
+            <li>{ur ? 'اسکول آف لا اینڈ مینجمنٹ، ملتان — قانون کے لیکچرار، 2018۔' : 'School of Law & Management, Multan — Lecturer in Law, 2018.'}</li>
+            <li>{ur ? 'ٹائمز یونیورسٹی — قانون کے لیکچرار، 2025۔' : 'Times University — Lecturer in Law, 2025.'}</li>
+            <li>{ur ? 'انگریزی، اردو اور سرائیکی۔' : 'English, Urdu and Saraiki.'}</li>
+          </ul>
+        </article>
+        <article className="portfolio-info-card">
+          <span className="portfolio-info-icon"><PortfolioIcon name="courthouse" /></span>
+          <h2>{ur ? 'عدالتی فورمز' : 'Forums of appearance'}</h2>
+          <ul className="portfolio-profile-list">
+            <li>{ur ? 'ڈسٹرکٹ کورٹس اور کورٹ آف سیشن، لیہ۔' : 'District Courts and Court of Session, Layyah.'}</li>
+            <li>{ur ? 'لاہور ہائی کورٹ، ملتان بینچ۔' : 'Lahore High Court, Multan Bench.'}</li>
+            <li>{ur ? 'بورڈ آف ریونیو پنجاب، فیملی کورٹس اور کنزیومر کورٹ۔' : 'Board of Revenue, Punjab; Family Courts; and Consumer Court.'}</li>
+            <li>{ur ? 'بینکاری اور لیبر فورمز، ملتان۔' : 'Banking and Labour forums, Multan.'}</li>
           </ul>
         </article>
       </section>
-      <section className="portfolio-approach">
-        <div className="portfolio-approach-mark" aria-hidden="true">G</div>
-        <div>
-          <p className="portfolio-eyebrow"><span /> {ur ? 'ہمارا انداز' : 'OUR APPROACH'}</p>
-          <h2>{ur ? <>توجہ سے سننا۔<br /><em>واضح طور پر رہنمائی۔</em></> : <>Listen carefully.<br /><em>Guide clearly.</em></>}</h2>
-          <p>{ur ? 'ہر معاملے میں حقائق اور دستاویزات اہم ہوتے ہیں۔ چیمبر کا مقصد مؤکل کو گفتگو اور قانونی عمل کے بارے میں واضح معلومات دینا ہے۔' : 'Facts and documents matter in every case. The chamber aims to give clients clear information about the conversation and legal process.'}</p>
+      <section className="portfolio-practice portfolio-about-practice">
+        <div className="portfolio-section-heading">
+          <p className="portfolio-eyebrow"><span /> {ur ? 'پریکٹس کے شعبے' : 'PARTICULARS OF PRACTICE'}</p>
+          <h2>{ur ? <>جنوبی پنجاب میں<br /><em>وکالت اور نمائندگی۔</em></> : <>Advocacy across<br /><em>South Punjab.</em></>}</h2>
+        </div>
+        <div className="portfolio-practice-list">
+          {PRACTICE_AREAS.map((area, index) => (
+            <article key={area.title.en}>
+              <span className="portfolio-number">{String(index + 1).padStart(2, '0')}</span>
+              <div><h3>{ur ? area.title.ur : area.title.en}</h3><p>{ur ? area.description.ur : area.description.en}</p></div>
+              <span className="portfolio-arrow" aria-hidden="true">↗</span>
+            </article>
+          ))}
         </div>
       </section>
-      <section className="portfolio-about-preparation">
-        <p className="portfolio-eyebrow"><span /> {ur ? 'مشاورت سے پہلے' : 'BEFORE A CONSULTATION'}</p>
-        <h2>{ur ? 'چند تیاری کے نکات' : 'A few useful preparations'}</h2>
+      <section className="portfolio-about-preparation portfolio-chambers">
+        <p className="portfolio-eyebrow"><span /> {ur ? 'چیمبرز اور رابطہ' : 'CHAMBERS & CONTACT'}</p>
+        <h2>{ur ? 'لیہ اور ملتان میں' : 'Layyah & Multan'}</h2>
         <ul>
-          <li>{ur ? 'اہم واقعات اور تاریخوں کی مختصر فہرست بنائیں۔' : 'Write a short timeline of important events and dates.'}</li>
-          <li>{ur ? 'متعلقہ دستاویزات اور موصولہ خطوط محفوظ رکھیں۔' : 'Keep relevant documents and correspondence together.'}</li>
-          <li>{ur ? 'اپنے سوالات پہلے سے لکھ لیں۔' : 'Make a note of the questions you want to ask.'}</li>
+          {CHAMBERS.map((chamber) => <li key={chamber.en}>{ur ? chamber.ur : chamber.en}</li>)}
         </ul>
-        <p className="portfolio-disclaimer">{ur ? 'یہ عمومی تیاری کے نکات ہیں، قانونی مشورہ نہیں۔' : 'These are general preparation tips, not legal advice.'}</p>
+        <p dir="ltr"><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> <span aria-hidden="true">·</span> <a href={`tel:${CONTACT_NUMBER}`}>{CONTACT_DISPLAY}</a></p>
       </section>
-      <p className="portfolio-disclaimer">{ur ? 'یہ ویب سائٹ عمومی تعارف کے لیے ہے، قانونی مشورہ نہیں۔' : 'This website is for general information and is not legal advice.'}</p>
+      <p className="portfolio-disclaimer">
+        {ur
+          ? 'یہ پروفائل پیشہ ورانہ تعارف کے لیے ہے۔ کسی مخصوص معاملے پر وکالت قبول کرنے سے پہلے مفادات کے ٹکراؤ اور دستیابی کی جانچ ضروری ہے۔'
+          : 'This profile is for professional information. Any engagement is subject to conflict checks and availability.'}
+      </p>
     </div>
   );
 }
@@ -546,6 +633,14 @@ export function PortfolioContact() {
         <p>{ur ? 'براہِ راست کال کریں یا واٹس ایپ پر پیغام بھیجیں۔' : 'Call directly or start a WhatsApp conversation.'}</p>
         <PortfolioContactActions ur={ur} />
       </section>
+      <section className="portfolio-about-preparation portfolio-chambers">
+        <p className="portfolio-eyebrow"><span /> {ur ? 'چیمبرز' : 'CHAMBERS'}</p>
+        <h2>{ur ? 'لیہ اور ملتان' : 'Layyah & Multan'}</h2>
+        <ul>
+          {CHAMBERS.map((chamber) => <li key={chamber.en}>{ur ? chamber.ur : chamber.en}</li>)}
+        </ul>
+        <p dir="ltr"><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
+      </section>
       <section className="portfolio-contact-note">
         <h2>{ur ? 'اہم بات' : 'A note on privacy'}</h2>
         <p>{ur
@@ -654,7 +749,7 @@ export function PortfolioBlogPost({ slug }: { slug: string }) {
         </figcaption>
       </figure>
       <p className="portfolio-article-byline">
-        {ur ? 'گڑواہ لا چیمبر · عمومی معلومات' : 'Garwah Law Chamber · General information'}
+        {ur ? 'گڑواہ لا چیمبرز · عمومی معلومات' : 'Garwah Law Chambers · General information'}
       </p>
       <div className="portfolio-article-body">
         {(ur ? post.paragraphs.ur : post.paragraphs.en).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}

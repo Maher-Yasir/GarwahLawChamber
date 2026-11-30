@@ -15,10 +15,10 @@ export function usePortfolioLocale() {
 }
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Home', icon: 'home' },
-  { href: '/about', label: 'About', icon: 'about' },
-  { href: '/blog', label: 'Blog', icon: 'blog' },
-  { href: '/contact', label: 'Contact', icon: 'contact' },
+  { href: '/', label: { en: 'Home', ur: 'صفحہ اول' }, icon: 'home' },
+  { href: '/about', label: { en: 'About', ur: 'تعارف' }, icon: 'about' },
+  { href: '/blog', label: { en: 'Blog', ur: 'مضامین' }, icon: 'blog' },
+  { href: '/contact', label: { en: 'Contact', ur: 'رابطہ' }, icon: 'contact' },
 ] as const;
 
 function PortfolioNavIcon({ name }: { name: (typeof NAV_ITEMS)[number]['icon'] }) {
@@ -37,7 +37,7 @@ function PortfolioNavIcon({ name }: { name: (typeof NAV_ITEMS)[number]['icon'] }
 }
 
 export default function PortfolioLayout({ children }: { children: ReactNode }) {
-  const locale: PortfolioLocale = 'en';
+  const [locale, setLocale] = useState<PortfolioLocale>('en');
   const { ready, authed, signOut } = useStore();
   const [crmAccessReady, setCrmAccessReady] = useState(false);
   const [crmSessionError, setCrmSessionError] = useState('');
@@ -91,13 +91,15 @@ export default function PortfolioLayout({ children }: { children: ReactNode }) {
 
   return (
     <PortfolioLocaleContext.Provider value={locale}>
-      <div className="portfolio" lang="en" dir="ltr" data-theme="dark">
+      <div className="portfolio" lang={locale} dir={locale === 'ur' ? 'rtl' : 'ltr'} data-theme="dark">
         <header className="portfolio-header">
           <button
             className="portfolio-menu-toggle"
             ref={menuButtonRef}
             type="button"
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={locale === 'ur'
+              ? (mobileMenuOpen ? 'مینو بند کریں' : 'مینو کھولیں')
+              : (mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu')}
             aria-expanded={mobileMenuOpen}
             aria-controls="portfolio-main-navigation"
             onClick={() => setMobileMenuOpen((isOpen) => !isOpen)}
@@ -106,18 +108,18 @@ export default function PortfolioLayout({ children }: { children: ReactNode }) {
               {mobileMenuOpen ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
             </svg>
           </button>
-          <Link className="portfolio-brand" href="/" aria-label="Garwah Law Chamber home">
+          <Link className="portfolio-brand" href="/" aria-label="Garwah Law Chambers home">
             <ChamberLogo className="portfolio-mark portfolio-logo" />
             <span>
-              <strong>Garwah Law Chamber</strong>
-              <small>Advocacy · Counsel · Representation</small>
+              <strong>Garwah Law Chambers</strong>
+              <small>{locale === 'ur' ? 'وکالت · مشاورت · نمائندگی' : 'Advocacy · Counsel · Representation'}</small>
             </span>
           </Link>
           <nav
             id="portfolio-main-navigation"
             ref={navRef}
             className={`portfolio-nav${mobileMenuOpen ? ' mobile-open' : ''}`}
-            aria-label="Main navigation"
+            aria-label={locale === 'ur' ? 'مرکزی نیویگیشن' : 'Main navigation'}
           >
             {NAV_ITEMS.map((item) => (
               <Link
@@ -127,20 +129,28 @@ export default function PortfolioLayout({ children }: { children: ReactNode }) {
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <PortfolioNavIcon name={item.icon} />
-                {item.label}
+                {item.label[locale]}
               </Link>
             ))}
           </nav>
           <button
             className={`portfolio-menu-backdrop${mobileMenuOpen ? ' is-visible' : ''}`}
             type="button"
-            aria-label="Close navigation menu"
+            aria-label={locale === 'ur' ? 'مینو بند کریں' : 'Close navigation menu'}
             aria-hidden={!mobileMenuOpen}
             tabIndex={mobileMenuOpen ? 0 : -1}
             onClick={() => setMobileMenuOpen(false)}
           />
           <div className="portfolio-header-actions">
             {crmSessionError && <span className="portfolio-session-error" role="alert">{crmSessionError}</span>}
+            <button
+              className="portfolio-language"
+              type="button"
+              aria-label={locale === 'ur' ? 'Switch language to English' : 'زبان اردو میں تبدیل کریں'}
+              onClick={() => setLocale((current) => current === 'en' ? 'ur' : 'en')}
+            >
+              {locale === 'ur' ? 'English' : 'اردو'}
+            </button>
             <Link
               className="portfolio-login"
               href="/login"
@@ -148,7 +158,7 @@ export default function PortfolioLayout({ children }: { children: ReactNode }) {
               tabIndex={crmAccessReady ? undefined : -1}
               onClick={(event) => { if (!crmAccessReady) event.preventDefault(); }}
             >
-              Private CRM <span aria-hidden="true">↗</span>
+              {locale === 'ur' ? 'نجی سی آر ایم' : 'Private CRM'} <span aria-hidden="true">↗</span>
             </Link>
           </div>
         </header>
@@ -157,11 +167,11 @@ export default function PortfolioLayout({ children }: { children: ReactNode }) {
           <Link className="portfolio-brand" href="/">
             <ChamberLogo className="portfolio-mark portfolio-logo" />
             <span>
-              <strong>Garwah Law Chamber</strong>
-              <small>Advocate Maher Yasir Habeeb Garwah</small>
+              <strong>Garwah Law Chambers</strong>
+              <small>Advocate High Court Maher Yasir Habib Garwah</small>
             </span>
           </Link>
-          <span className="portfolio-footer-note">Public advocate profile</span>
+          <span className="portfolio-footer-note">{locale === 'ur' ? 'وکیل کا عوامی تعارف' : 'Public advocate profile'}</span>
           <Link
             className="portfolio-footer-login"
             href="/login"
@@ -169,7 +179,7 @@ export default function PortfolioLayout({ children }: { children: ReactNode }) {
             tabIndex={crmAccessReady ? undefined : -1}
             onClick={(event) => { if (!crmAccessReady) event.preventDefault(); }}
           >
-            Private chamber access <span aria-hidden="true">↗</span>
+            {locale === 'ur' ? 'چیمبر تک نجی رسائی' : 'Private chamber access'} <span aria-hidden="true">↗</span>
           </Link>
         </footer>
       </div>

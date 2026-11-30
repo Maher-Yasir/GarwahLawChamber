@@ -19,8 +19,8 @@ export default function WhatsAppLink({ className = '' }: { className?: string })
       href={WHATSAPP_URL}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Contact Garwah Law Chamber on WhatsApp"
-      title="Contact Garwah Law Chamber on WhatsApp"
+      aria-label="Contact Garwah Law Chambers on WhatsApp"
+      title="Contact Garwah Law Chambers on WhatsApp"
     >
       <WhatsAppIcon />
     </a>

@@ -32,9 +32,9 @@ export default function Login() {
     <div className="lg">
       <form className="pn" onSubmit={submit}>
         <ChamberLogo className="login-logo-mark" />
-        <h1>Garwah Law Chamber</h1>
+        <h1>Garwah Law Chambers</h1>
         <p className="mut" style={{ marginTop: 0 }}>
-          Case manager for Advocate Maher Yasir Habeeb Garwah
+          Case manager for Advocate High Court Maher Yasir Habib Garwah
         </p>
 
         <label>

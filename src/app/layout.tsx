@@ -20,8 +20,8 @@ const body = Source_Serif_4({
 });
 
 export const metadata: Metadata = {
-  title: 'Advocate Maher Yasir Habeeb Garwah | Garwah Law Chamber',
-  description: 'Public profile of Advocate Maher Yasir Habeeb Garwah, Garwah Law Chamber. Civil and criminal practice.',
+  title: 'Advocate Maher Yasir Habib Garwah | Garwah Law Chambers',
+  description: 'Advocate High Court enrolled with the Punjab Bar Council in 2015 and Lahore High Court, Multan Bench, in 2017. Garwah Law Chambers, Layyah and Multan.',
   icons: {
     icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
   },

@@ -48,7 +48,7 @@ function seed(): Data {
       username: 'superadmin',
       email: 'admin@garwahlaw.com',
       password: 'admin123',
-      name: 'Maher Yasir Habeeb Garwah',
+      name: 'Maher Yasir Habib Garwah',
       role: 'superadmin',
       createdAt: '2026-01-01',
     },
@@ -113,11 +113,11 @@ function read(): Data {
         return migrated;
       });
       data.users = (data.users ?? []).map((user) => {
-        if (user.username !== 'superadmin' || user.role !== 'superadmin' || user.name === 'Maher Yasir Habeeb Garwah') {
+        if (user.username !== 'superadmin' || user.role !== 'superadmin' || user.name === 'Maher Yasir Habib Garwah') {
           return user;
         }
         migratedData = true;
-        return { ...user, name: 'Maher Yasir Habeeb Garwah' };
+        return { ...user, name: 'Maher Yasir Habib Garwah' };
       });
       if (!data.users || data.users.length === 0) {
         data.users = seed().users;

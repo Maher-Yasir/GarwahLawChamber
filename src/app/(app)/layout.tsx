@@ -170,7 +170,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       <aside className={'side' + (open ? ' open' : '')}>
         <div className="br">
           <ChamberLogo className="chamber-logo-mark" />
-          <b>Garwah Law Chamber</b>
+          <b>Garwah Law Chambers</b>
           <small>Civil & Criminal Practice</small>
         </div>
         <nav style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -195,8 +195,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             <>
               <b>{currentUser?.name || 'Super Admin'}</b>
               <span>
-                Education: BPP University London, United Kingdom (Class of 2017); Allah Din &amp; Co. - Advocates &amp; Legal Consultants; Multan Public School Multan; Layyah Public School Layyah.<br />
-                Experience: Lawyer, High Court Multan; Internship, JULIA &amp; RANA Solicitors (11 April 2020).
+                Advocate High Court, enrolled Punjab Bar Council 2015 and Lahore High Court, Multan Bench 2017.
               </span>
             </>
           ) : (

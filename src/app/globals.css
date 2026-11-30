@@ -3653,6 +3653,10 @@ body:has(.portfolio) .justice-watermark {
     padding: 54px 22px 72px;
   }
 
+  .portfolio-page .portfolio-about-practice {
+    margin-inline: -22px;
+  }
+
   .portfolio-page-intro {
     margin-bottom: 38px;
   }
@@ -3958,6 +3962,10 @@ body:has(.portfolio[data-theme="dark"]) .justice-watermark {
 
 .portfolio[data-theme="dark"] .portfolio-about-preparation ul {
   color: #bac6bb;
+}
+
+.portfolio[data-theme="dark"] .portfolio-chambers a {
+  color: #dfbd8b;
 }
 
 .portfolio[data-theme="dark"] .portfolio-disclaimer,
@@ -4560,11 +4568,26 @@ body:has(.portfolio[data-theme="dark"]) .justice-watermark {
   box-shadow: 0 12px 30px rgba(55, 74, 59, 0.045);
 }
 
+.portfolio-page .portfolio-about-practice {
+  margin-inline: calc(-1 * max(11vw, 30px));
+  margin-bottom: 56px;
+}
+
 .portfolio-about-preparation ul {
   margin: 0;
   padding-inline-start: 22px;
   color: #596c5e;
   line-height: 2;
+}
+
+.portfolio-chambers > p {
+  margin: 18px 0 0;
+  line-height: 1.8;
+}
+
+.portfolio-chambers a {
+  color: #715735;
+  overflow-wrap: anywhere;
 }
 
 .portfolio-about-preparation .portfolio-disclaimer {
@@ -4786,4 +4809,3 @@ body:has(.portfolio[data-theme="dark"]) .justice-watermark {
     cursor: pointer;
   }
 }
-
