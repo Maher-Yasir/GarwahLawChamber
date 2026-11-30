@@ -430,6 +430,33 @@ export function PortfolioAbout() {
           ? 'پنجاب بار کونسل میں 2015 اور لاہور ہائی کورٹ، ملتان بینچ میں 2017 سے اندراج۔ جنوبی پنجاب میں فوجداری، دیوانی، عائلی اور مال گزاری مقدمات کی ٹرائل و اپیلیٹ پریکٹس؛ لاہور ہائی کورٹ میں آئینی اور سروس معاملات میں پیشی۔'
           : 'Enrolled with the Punjab Bar Council in 2015 and the Lahore High Court, Multan Bench, in 2017. Trial and appellate practice across South Punjab in criminal, civil, family and revenue matters, with appearances before the Lahore High Court in constitutional and service matters.'}
       />
+      <section className="portfolio-father-profile">
+        <div className="portfolio-father-profile-image">
+          <Image
+            src="/senior-advocate-habib-ullah-garwah.jpg"
+            alt="Senior Advocate Habib Ullah Garwah"
+            width={768}
+            height={1009}
+            sizes="(max-width: 760px) calc(100vw - 48px), 38vw"
+          />
+        </div>
+        <div className="portfolio-father-profile-copy">
+          <p className="portfolio-eyebrow"><span /> {ur ? 'خاندان اور قانون' : 'FAMILY & THE LAW'}</p>
+          <p className="portfolio-father-kicker">{ur ? 'سینئر ایڈووکیٹ' : 'SENIOR ADVOCATE'}</p>
+          <h2>{ur ? 'حبیب اللہ گڑواہ' : 'Habib Ullah Garwah'}</h2>
+          <p className="portfolio-father-script">
+            {ur ? 'وکالت کی میراث، خاندان کی پہچان۔' : 'A family story, shaped by a life in law.'}
+          </p>
+          <p>
+            {ur
+              ? 'سینئر ایڈووکیٹ حبیب اللہ گڑواہ، ایڈووکیٹ ہائی کورٹ ماہر یاسر حبیب گڑواہ کے والد ہیں۔ یہ تعارف اس خاندانی رشتے اور اس قانونی روایت کو خراجِ تحسین پیش کرتا ہے جو گڑواہ لا چیمبرز کی کہانی کا حصہ ہے۔'
+              : 'Senior Advocate Habib Ullah Garwah is the father of Advocate High Court Maher Yasir Habib Garwah. This profile honours that family bond and the legal tradition that forms part of the story of Garwah Law Chambers.'}
+          </p>
+          <Link className="portfolio-text-link" href="/experience">
+            {ur ? 'ان کے بارے میں مزید' : 'Read the family tribute'} <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+      </section>
       <section className="portfolio-about-grid">
         <article className="portfolio-info-card">
           <span className="portfolio-info-icon"><PortfolioIcon name="education" /></span>
@@ -500,6 +527,61 @@ export function PortfolioAbout() {
           ? 'یہ پروفائل پیشہ ورانہ تعارف کے لیے ہے۔ کسی مخصوص معاملے پر وکالت قبول کرنے سے پہلے مفادات کے ٹکراؤ اور دستیابی کی جانچ ضروری ہے۔'
           : 'This profile is for professional information. Any engagement is subject to conflict checks and availability.'}
       </p>
+    </div>
+  );
+}
+
+export function PortfolioExperience() {
+  const ur = usePortfolioLocale() === 'ur';
+
+  return (
+    <div className="portfolio-page portfolio-experience-page">
+      <PageIntro
+        eyebrow={ur ? 'قانونی روایت' : 'A FAMILY LEGACY'}
+        title={ur ? <>سینئر ایڈووکیٹ<br /><em>حبیب اللہ گڑواہ</em></> : <>Senior Advocate<br /><em>Habib Ullah Garwah</em></>}
+        lead={ur
+          ? 'ایک بیٹے کی جانب سے اپنے والد اور خاندان کی قانونی روایت کو خراجِ تحسین۔'
+          : 'A son’s tribute to his father, and to the family’s connection with the law.'}
+      />
+      <section className="portfolio-experience-feature">
+        <div className="portfolio-experience-image">
+          <Image
+            src="/senior-advocate-habib-ullah-garwah-at-lectern.jpg"
+            alt="Senior Advocate Habib Ullah Garwah speaking at a lectern"
+            width={1152}
+            height={768}
+            sizes="(max-width: 760px) calc(100vw - 48px), 54vw"
+            priority
+          />
+          <span>{ur ? 'سینئر ایڈووکیٹ حبیب اللہ گڑواہ' : 'SENIOR ADVOCATE HABIB ULLAH GARWAH'}</span>
+        </div>
+        <div className="portfolio-experience-copy">
+          <p className="portfolio-eyebrow"><span /> {ur ? 'ایک خاندانی خراجِ تحسین' : 'A PERSONAL TRIBUTE'}</p>
+          <p className="portfolio-experience-script">
+            {ur ? 'قانون کی خدمت، نسل در نسل۔' : 'A life in law. A legacy carried forward.'}
+          </p>
+          <p>
+            {ur
+              ? 'حبیب اللہ گڑواہ، ماہر یاسر حبیب گڑواہ کے والد ہیں۔ گڑواہ لا چیمبرز میں ان کا تعارف اس خاندانی رشتے اور اس احترام کے ساتھ کیا جاتا ہے جو خاندان قانون کے پیشے کے لیے رکھتا ہے۔'
+              : 'Habib Ullah Garwah is the father of Maher Yasir Habib Garwah. At Garwah Law Chambers, we honour him as part of the family story behind the practice and the respect for the legal profession shared across generations.'}
+          </p>
+          <p>
+            {ur
+              ? 'یہ صفحہ ایک بیٹے کی جانب سے اپنے والد کے لیے احترام اور تشکر کا اظہار ہے۔'
+              : 'This page is a son’s expression of respect and gratitude for his father.'}
+          </p>
+          <div className="portfolio-experience-signoff">
+            <span>{ur ? 'خراجِ تحسین کے ساتھ' : 'With respect and gratitude'}</span>
+            <strong>{ur ? 'ماہر یاسر حبیب گڑواہ' : 'Maher Yasir Habib Garwah'}</strong>
+            <small>{ur ? 'ایڈووکیٹ ہائی کورٹ' : 'Advocate High Court'}</small>
+          </div>
+        </div>
+      </section>
+      <div className="portfolio-experience-back">
+        <Link className="portfolio-text-link" href="/about">
+          {ur ? 'چیمبر اور خاندان کا تعارف' : 'About the chamber and family'} <span aria-hidden="true">→</span>
+        </Link>
+      </div>
     </div>
   );
 }

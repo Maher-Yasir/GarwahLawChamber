@@ -17,6 +17,7 @@ export function usePortfolioLocale() {
 const NAV_ITEMS = [
   { href: '/', label: { en: 'Home', ur: 'صفحہ اول' }, icon: 'home' },
   { href: '/about', label: { en: 'About', ur: 'تعارف' }, icon: 'about' },
+  { href: '/experience', label: { en: 'Experience', ur: 'تجربہ' }, icon: 'experience' },
   { href: '/blog', label: { en: 'Blog', ur: 'مضامین' }, icon: 'blog' },
   { href: '/contact', label: { en: 'Contact', ur: 'رابطہ' }, icon: 'contact' },
 ] as const;
@@ -25,6 +26,7 @@ function PortfolioNavIcon({ name }: { name: (typeof NAV_ITEMS)[number]['icon'] }
   const paths = {
     home: <><path d="m3 10 9-7 9 7" /><path d="M5 9.5V21h14V9.5M9 21v-7h6v7" /></>,
     about: <><circle cx="12" cy="8" r="4" /><path d="M5 21a7 7 0 0 1 14 0" /></>,
+    experience: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2" /></>,
     blog: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" /><path d="M8 7h8M8 11h8" /></>,
     contact: <><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 4a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.4Z" /></>,
   };
