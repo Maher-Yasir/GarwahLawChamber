@@ -2949,20 +2949,6 @@ body:has(.portfolio) .justice-watermark {
   gap: 12px;
 }
 
-.portfolio-language {
-  min-height: 40px;
-  padding: 0 12px;
-  border: 1px solid #dfe4da;
-  border-radius: 999px;
-  background: #fff;
-  color: #35473c;
-  font: 600 12px var(--body);
-}
-
-.portfolio-language:hover {
-  background: #f2f5ee;
-}
-
 .portfolio-login {
   border-color: #d7dfd4;
   border-radius: 999px;
@@ -3598,11 +3584,6 @@ body:has(.portfolio) .justice-watermark {
     gap: 6px;
   }
 
-  .portfolio-language {
-    min-height: 35px;
-    padding: 0 9px;
-  }
-
   .portfolio-nav {
     width: 100%;
     order: 3;
@@ -3775,14 +3756,12 @@ body:has(.portfolio[data-theme="dark"]) .justice-watermark {
   color: #dfbd8b;
 }
 
-.portfolio[data-theme="dark"] .portfolio-language,
 .portfolio[data-theme="dark"] .portfolio-login {
   border-color: #435047;
   background: #202923;
   color: #e3e9e2;
 }
 
-.portfolio[data-theme="dark"] .portfolio-language:hover,
 .portfolio[data-theme="dark"] .portfolio-login:hover {
   background: #2a362e;
 }
