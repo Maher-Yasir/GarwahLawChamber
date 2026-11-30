@@ -181,7 +181,7 @@ export async function POST(req: Request, { params }: RouteContext) {
       });
     }
 
-    const insertResults = await db.batch(rows.map((row) =>
+    const insertResults: { success: boolean; error?: string }[] = await db.batch(rows.map((row) =>
       db.prepare(`
         INSERT INTO case_documents (id, case_id, file_name, content_type, file_size, storage_path, uploaded_by, created_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -197,7 +197,7 @@ export async function POST(req: Request, { params }: RouteContext) {
       ),
     ));
 
-    const insertError = insertResults.find((result: { success: boolean; error?: string }) => !result.success);
+    const insertError = insertResults.find((result) => !result.success);
     if (insertError) {
       console.error('Could not save case document metadata:', insertError.error);
       await cleanupUploadedPaths();
