@@ -197,7 +197,7 @@ export async function POST(req: Request, { params }: RouteContext) {
       ),
     ));
 
-    const insertError = insertResults.find((result) => !result.success);
+    const insertError = insertResults.find((result: { success: boolean; error?: string }) => !result.success);
     if (insertError) {
       console.error('Could not save case document metadata:', insertError.error);
       await cleanupUploadedPaths();
