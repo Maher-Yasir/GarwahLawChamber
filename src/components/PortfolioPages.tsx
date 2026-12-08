@@ -79,7 +79,7 @@ const FATHER_EXPERIENCE = [
     ur: 'فوجداری مقدمات میں نمایاں وکالت کے لیے معروف۔',
   },
   {
-    en: 'His son, Advocate High Court Maher Yasir Habib Garwanh, carries the family into its second generation in court.',
+    en: 'His son, Advocate High Court Maher Yasir Habib Garwah, carries the family into its second generation in court.',
     ur: 'ان کے صاحبزادے، ایڈووکیٹ ہائی کورٹ ماہر یاسر حبیب گڑواہ، عدالت میں خاندان کی دوسری نسل کی نمائندگی کرتے ہیں۔',
   },
 ];
@@ -464,16 +464,16 @@ export function PortfolioAbout() {
     <div className="portfolio-page">
       <PageIntro
         eyebrow={ur ? 'خاندانی روایت' : 'A FAMILY LEGACY'}
-        title={ur ? <>بانی اور سینئر ایڈووکیٹ<br /><em>ماہر حبیب اللہ گڑواہ</em></> : <>Founder & Senior Advocate<br /><em>Maher Habib Ullah Garwanh</em></>}
+        title={ur ? <>بانی اور سینئر ایڈووکیٹ<br /><em>ماہر حبیب اللہ گڑواہ</em></> : <>Founder & Senior Advocate<br /><em>Maher Habib Ullah Garwah</em></>}
         lead={ur
           ? '1977 میں گڑواہ لا چیمبرز قائم کیے۔ ایڈووکیٹ ہائی کورٹ ماہر یاسر حبیب گڑواہ کے والد اور خاندان کی قانونی روایت کا اہم حصہ۔'
-          : 'Established Garwah Law Chambers in 1977. Father of Advocate High Court Maher Yasir Habib Garwanh and an important part of the family’s legal legacy.'}
+          : 'Established Garwah Law Chambers in 1977. Father of Advocate High Court Maher Yasir Habib Garwah and an important part of the family’s legal legacy.'}
       />
       <section className="portfolio-father-profile">
         <div className="portfolio-father-profile-image">
           <Image
             src="/senior-advocate-habib-ullah-garwah.jpg"
-            alt="Founder and Senior Advocate Maher Habib Ullah Garwanh"
+            alt="Founder and Senior Advocate Maher Habib Ullah Garwah"
             width={768}
             height={1009}
             sizes="(max-width: 760px) calc(100vw - 48px), 38vw"
@@ -482,14 +482,14 @@ export function PortfolioAbout() {
         <div className="portfolio-father-profile-copy">
           <p className="portfolio-eyebrow"><span /> {ur ? 'خاندان اور قانون' : 'FAMILY & THE LAW'}</p>
           <p className="portfolio-father-kicker">{ur ? 'بانی اور سینئر ایڈووکیٹ' : 'FOUNDER & SENIOR ADVOCATE'}</p>
-          <h2>{ur ? 'ماہر حبیب اللہ گڑواہ' : 'Maher Habib Ullah Garwanh'}</h2>
+          <h2>{ur ? 'ماہر حبیب اللہ گڑواہ' : 'Maher Habib Ullah Garwah'}</h2>
           <p className="portfolio-father-script">
             {ur ? '1977 سے قانون کی خدمت، نسل در نسل۔' : 'A law chamber founded in 1977. A legacy carried forward.'}
           </p>
           <p>
             {ur
               ? 'ماہر حبیب اللہ گڑواہ، ایڈووکیٹ ہائی کورٹ ماہر یاسر حبیب گڑواہ کے والد اور گڑواہ لا چیمبرز کے بانی ہیں۔ ان کی فوجداری مقدمات میں وکالت اور قانونی خدمات خاندان کی اس روایت کا حصہ ہیں جو اب عدالت میں دوسری نسل تک جاری ہے۔'
-              : 'Maher Habib Ullah Garwanh is the father of Advocate High Court Maher Yasir Habib Garwanh and the founder of Garwah Law Chambers. His criminal-trial advocacy and service to the law form part of a family tradition now carried into a second generation in court.'}
+              : 'Maher Habib Ullah Garwah is the father of Advocate High Court Maher Yasir Habib Garwah and the founder of Garwah Law Chambers. His criminal-trial advocacy and service to the law form part of a family tradition now carried into a second generation in court.'}
           </p>
           <Link className="portfolio-text-link" href="/experience">
             {ur ? 'ان کے تجربے اور اعزازات' : 'Read his experience and awards'} <span aria-hidden="true">→</span>
@@ -499,14 +499,14 @@ export function PortfolioAbout() {
       <section className="portfolio-about-grid">
         <article className="portfolio-info-card">
           <span className="portfolio-info-icon"><PortfolioIcon name="work" /></span>
-          <h2>{ur ? 'ماہر حبیب اللہ گڑواہ — تجربہ' : 'Experience — Maher Habib Ullah Garwanh'}</h2>
+          <h2>{ur ? 'ماہر حبیب اللہ گڑواہ — تجربہ' : 'Experience — Maher Habib Ullah Garwah'}</h2>
           <ul className="portfolio-profile-list">
             {FATHER_EXPERIENCE.map((item) => <li key={item.en}>{ur ? item.ur : item.en}</li>)}
           </ul>
         </article>
         <article className="portfolio-info-card">
           <span className="portfolio-info-icon"><PortfolioIcon name="courthouse" /></span>
-          <h2>{ur ? 'ماہر حبیب اللہ گڑواہ — اعزازات' : 'Awards & recognition — Maher Habib Ullah Garwanh'}</h2>
+          <h2>{ur ? 'ماہر حبیب اللہ گڑواہ — اعزازات' : 'Awards & recognition — Maher Habib Ullah Garwah'}</h2>
           <ul className="portfolio-profile-list">
             {FATHER_AWARDS.map((award) => <li key={award.en}>{ur ? award.ur : award.en}</li>)}
           </ul>
@@ -514,21 +514,21 @@ export function PortfolioAbout() {
       </section>
       <PageIntro
         eyebrow={ur ? 'دوسری نسل' : 'THE SECOND GENERATION'}
-        title={ur ? <>ایڈووکیٹ ہائی کورٹ<br /><em>ماہر یاسر حبیب گڑواہ</em></> : <>Advocate High Court<br /><em>Maher Yasir Habib Garwanh</em></>}
+        title={ur ? <>ایڈووکیٹ ہائی کورٹ<br /><em>ماہر یاسر حبیب گڑواہ</em></> : <>Advocate High Court<br /><em>Maher Yasir Habib Garwah</em></>}
         lead={ur
           ? 'ایڈووکیٹ ہائی کورٹ ماہر یاسر حبیب گڑواہ عدالت میں خاندان کی دوسری نسل کی نمائندگی کرتے ہیں۔ پنجاب بار کونسل میں 2015 اور لاہور ہائی کورٹ، ملتان بینچ میں 2017 سے اندراج۔'
-          : 'Advocate High Court Maher Yasir Habib Garwanh represents the family’s second generation in court. Enrolled with the Punjab Bar Council in 2015 and the Lahore High Court, Multan Bench, in 2017.'}
+          : 'Advocate High Court Maher Yasir Habib Garwah represents the family’s second generation in court. Enrolled with the Punjab Bar Council in 2015 and the Lahore High Court, Multan Bench, in 2017.'}
       />
       <section className="portfolio-experience-feature">
         <div className="portfolio-experience-image">
           <Image
             src="/advocate-portrait.png"
-            alt={ur ? 'ایڈووکیٹ ہائی کورٹ ماہر یاسر حبیب گڑواہ' : 'Advocate High Court Maher Yasir Habib Garwanh'}
+            alt={ur ? 'ایڈووکیٹ ہائی کورٹ ماہر یاسر حبیب گڑواہ' : 'Advocate High Court Maher Yasir Habib Garwah'}
             width={831}
             height={768}
             sizes="(max-width: 760px) calc(100vw - 48px), 54vw"
           />
-          <span>{ur ? 'عدالت میں دوسری نسل · ماہر یاسر حبیب گڑواہ' : 'THE SECOND GENERATION · MAHER YASIR HABIB GARWANH'}</span>
+          <span>{ur ? 'عدالت میں دوسری نسل · ماہر یاسر حبیب گڑواہ' : 'THE SECOND GENERATION · MAHER YASIR HABIB GARWAH'}</span>
         </div>
         <div className="portfolio-experience-copy">
           <p className="portfolio-eyebrow"><span /> {ur ? 'تعلیم، تجربہ اور وکالت' : 'EDUCATION, EXPERIENCE & ADVOCACY'}</p>
@@ -538,11 +538,11 @@ export function PortfolioAbout() {
           <p>
             {ur
               ? 'ماہر یاسر حبیب گڑواہ لیہ اور ملتان سے جنوبی پنجاب میں ٹرائل اور اپیلیٹ معاملات میں وکالت کرتے ہیں۔ ان کی تعلیم، پیشہ ورانہ اندراج اور تدریسی تجربہ ذیل میں درج ہے۔'
-              : 'Maher Yasir Habib Garwanh practises in trial and appellate matters across South Punjab from Layyah and Multan. His education, professional standing, and teaching experience are outlined below.'}
+              : 'Maher Yasir Habib Garwah practises in trial and appellate matters across South Punjab from Layyah and Multan. His education, professional standing, and teaching experience are outlined below.'}
           </p>
           <div className="portfolio-experience-signoff">
             <span>{ur ? 'ایڈووکیٹ ہائی کورٹ' : 'ADVOCATE HIGH COURT'}</span>
-            <strong>{ur ? 'ماہر یاسر حبیب گڑواہ' : 'Maher Yasir Habib Garwanh'}</strong>
+            <strong>{ur ? 'ماہر یاسر حبیب گڑواہ' : 'Maher Yasir Habib Garwah'}</strong>
             <small>{ur ? 'عدالت میں خاندان کی دوسری نسل' : 'The family’s second generation in court'}</small>
           </div>
         </div>
@@ -660,19 +660,19 @@ export function PortfolioExperience() {
         title={ur ? <>تجربہ اور<br /><em>قانونی روایت</em></> : <>Experience &<br /><em>legal legacy.</em></>}
         lead={ur
           ? 'بانی اور سینئر ایڈووکیٹ ماہر حبیب اللہ گڑواہ کی 1977 سے خدمات، اور ایڈووکیٹ ہائی کورٹ ماہر یاسر حبیب گڑواہ کا عدالت میں دوسری نسل کا سفر۔'
-          : 'Explore Founder and Senior Advocate Maher Habib Ullah Garwanh’s work since 1977 and Advocate High Court Maher Yasir Habib Garwanh’s second-generation career.'}
+          : 'Explore Founder and Senior Advocate Maher Habib Ullah Garwah’s work since 1977 and Advocate High Court Maher Yasir Habib Garwah’s second-generation career.'}
       />
       <section className="portfolio-experience-feature">
         <div className="portfolio-experience-image">
           <Image
             src="/senior-advocate-habib-ullah-garwah-at-lectern.jpg"
-            alt="Founder and Senior Advocate Maher Habib Ullah Garwanh speaking at a lectern"
+            alt="Founder and Senior Advocate Maher Habib Ullah Garwah speaking at a lectern"
             width={1152}
             height={768}
             sizes="(max-width: 760px) calc(100vw - 48px), 54vw"
             priority
           />
-          <span>{ur ? 'بانی اور سینئر ایڈووکیٹ ماہر حبیب اللہ گڑواہ' : 'FOUNDER & SENIOR ADVOCATE MAHER HABIB ULLAH GARWANH'}</span>
+          <span>{ur ? 'بانی اور سینئر ایڈووکیٹ ماہر حبیب اللہ گڑواہ' : 'FOUNDER & SENIOR ADVOCATE MAHER HABIB ULLAH GARWAH'}</span>
         </div>
         <div className="portfolio-experience-copy">
           <p className="portfolio-eyebrow"><span /> {ur ? 'ایک خاندانی خراجِ تحسین' : 'A PERSONAL TRIBUTE'}</p>
@@ -682,7 +682,7 @@ export function PortfolioExperience() {
           <p>
             {ur
               ? 'ماہر حبیب اللہ گڑواہ نے 1977 میں گڑواہ لا چیمبرز قائم کیے۔ وہ بانی اور سینئر ایڈووکیٹ ہیں، اور فوجداری مقدمات میں اپنی وکالت کے لیے معروف ہیں۔ ان کے صاحبزادے ایڈووکیٹ ہائی کورٹ ماہر یاسر حبیب گڑواہ عدالت میں خاندان کی دوسری نسل ہیں۔'
-              : 'Maher Habib Ullah Garwanh founded Garwah Law Chambers in 1977. As its Founder and Senior Advocate, he is recognized for criminal-trial advocacy. His son, Advocate High Court Maher Yasir Habib Garwanh, represents the family’s second generation in court.'}
+              : 'Maher Habib Ullah Garwah founded Garwah Law Chambers in 1977. As its Founder and Senior Advocate, he is recognized for criminal-trial advocacy. His son, Advocate High Court Maher Yasir Habib Garwah, represents the family’s second generation in court.'}
           </p>
           <p>
             {ur
@@ -691,7 +691,7 @@ export function PortfolioExperience() {
           </p>
           <div className="portfolio-experience-signoff">
             <span>{ur ? 'خراجِ تحسین کے ساتھ' : 'With respect and gratitude'}</span>
-            <strong>{ur ? 'ماہر یاسر حبیب گڑواہ' : 'Maher Yasir Habib Garwanh'}</strong>
+            <strong>{ur ? 'ماہر یاسر حبیب گڑواہ' : 'Maher Yasir Habib Garwah'}</strong>
             <small>{ur ? 'عدالت میں دوسری نسل · ایڈووکیٹ ہائی کورٹ' : 'Second generation in court · Advocate High Court'}</small>
           </div>
         </div>
@@ -699,14 +699,14 @@ export function PortfolioExperience() {
       <section className="portfolio-about-grid">
         <article className="portfolio-info-card">
           <span className="portfolio-info-icon"><PortfolioIcon name="work" /></span>
-          <h2>{ur ? 'ماہر حبیب اللہ گڑواہ — تجربہ' : 'Experience — Maher Habib Ullah Garwanh'}</h2>
+          <h2>{ur ? 'ماہر حبیب اللہ گڑواہ — تجربہ' : 'Experience — Maher Habib Ullah Garwah'}</h2>
           <ul className="portfolio-profile-list">
             {FATHER_EXPERIENCE.map((item) => <li key={item.en}>{ur ? item.ur : item.en}</li>)}
           </ul>
         </article>
         <article className="portfolio-info-card">
           <span className="portfolio-info-icon"><PortfolioIcon name="courthouse" /></span>
-          <h2>{ur ? 'ماہر حبیب اللہ گڑواہ — اعزازات' : 'Awards & recognition — Maher Habib Ullah Garwanh'}</h2>
+          <h2>{ur ? 'ماہر حبیب اللہ گڑواہ — اعزازات' : 'Awards & recognition — Maher Habib Ullah Garwah'}</h2>
           <ul className="portfolio-profile-list">
             {FATHER_AWARDS.map((award) => <li key={award.en}>{ur ? award.ur : award.en}</li>)}
           </ul>
@@ -716,12 +716,12 @@ export function PortfolioExperience() {
         <div className="portfolio-experience-image">
           <Image
             src="/advocate-portrait.png"
-            alt={ur ? 'ایڈووکیٹ ہائی کورٹ ماہر یاسر حبیب گڑواہ' : 'Advocate High Court Maher Yasir Habib Garwanh'}
+            alt={ur ? 'ایڈووکیٹ ہائی کورٹ ماہر یاسر حبیب گڑواہ' : 'Advocate High Court Maher Yasir Habib Garwah'}
             width={831}
             height={768}
             sizes="(max-width: 760px) calc(100vw - 48px), 54vw"
           />
-          <span>{ur ? 'ایڈووکیٹ ہائی کورٹ ماہر یاسر حبیب گڑواہ' : 'ADVOCATE HIGH COURT MAHER YASIR HABIB GARWANH'}</span>
+          <span>{ur ? 'ایڈووکیٹ ہائی کورٹ ماہر یاسر حبیب گڑواہ' : 'ADVOCATE HIGH COURT MAHER YASIR HABIB GARWAH'}</span>
         </div>
         <div className="portfolio-experience-copy">
           <p className="portfolio-eyebrow"><span /> {ur ? 'دوسری نسل' : 'THE SECOND GENERATION'}</p>
@@ -731,11 +731,11 @@ export function PortfolioExperience() {
           <p>
             {ur
               ? 'ایڈووکیٹ ہائی کورٹ ماہر یاسر حبیب گڑواہ خاندان کی قانونی روایت کو عدالت میں آگے بڑھاتے ہیں۔ پنجاب بار کونسل میں 2015 اور لاہور ہائی کورٹ، ملتان بینچ میں 2017 سے اندراج کے بعد، وہ جنوبی پنجاب میں ٹرائل اور اپیلیٹ معاملات میں وکالت کرتے ہیں۔'
-              : 'Advocate High Court Maher Yasir Habib Garwanh carries the family’s legal tradition into its second generation. Enrolled with the Punjab Bar Council in 2015 and the Lahore High Court, Multan Bench, in 2017, he practises in trial and appellate matters across South Punjab.'}
+              : 'Advocate High Court Maher Yasir Habib Garwah carries the family’s legal tradition into its second generation. Enrolled with the Punjab Bar Council in 2015 and the Lahore High Court, Multan Bench, in 2017, he practises in trial and appellate matters across South Punjab.'}
           </p>
           <div className="portfolio-experience-signoff">
             <span>{ur ? 'ایڈووکیٹ ہائی کورٹ' : 'ADVOCATE HIGH COURT'}</span>
-            <strong>{ur ? 'ماہر یاسر حبیب گڑواہ' : 'Maher Yasir Habib Garwanh'}</strong>
+            <strong>{ur ? 'ماہر یاسر حبیب گڑواہ' : 'Maher Yasir Habib Garwah'}</strong>
             <small>{ur ? 'عدالت میں خاندان کی دوسری نسل' : 'The family’s second generation in court'}</small>
           </div>
         </div>
@@ -743,7 +743,7 @@ export function PortfolioExperience() {
       <section className="portfolio-about-grid">
         <article className="portfolio-info-card">
           <span className="portfolio-info-icon"><PortfolioIcon name="work" /></span>
-          <h2>{ur ? 'ماہر یاسر — پیشہ ورانہ تجربہ' : 'Professional experience — Maher Yasir Habib Garwanh'}</h2>
+          <h2>{ur ? 'ماہر یاسر — پیشہ ورانہ تجربہ' : 'Professional experience — Maher Yasir Habib Garwah'}</h2>
           <ul className="portfolio-profile-list">
             {YASIR_EXPERIENCE.map((item) => <li key={item.en}>{ur ? item.ur : item.en}</li>)}
           </ul>
