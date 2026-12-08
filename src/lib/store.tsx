@@ -30,7 +30,7 @@ interface Store {
   addUser(u: Omit<User, 'id' | 'createdAt'>): Promise<string | null>;
   updateUser(u: User): Promise<string | null>;
   deleteUser(id: string): Promise<string | null>;
-  saveCase(c: Case): Promise<void>;
+  saveCase(c: Case, options?: { keepOpen?: boolean }): Promise<Case | null>;
   deleteCase(id: string): Promise<void>;
   addAssociate(name: string, phone: string): Promise<Associate | null>;
   removeAssociate(id: string): Promise<void>;
@@ -471,7 +471,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
     },
 
-    saveCase: (c) => run(async () => {
+    saveCase: async (c, options) => {
       // If associate is saving a case, ensure their associate ID is attached
       let caseToSave = c;
       if (currentUser?.role === 'associate' && currentUser.associateId) {
@@ -479,11 +479,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           caseToSave = { ...caseToSave, assoc: [...caseToSave.assoc, currentUser.associateId] };
         }
       }
-      const s = await backend.saveCase(caseToSave);
-      setCases((p) => (c.id ? p.map((x) => (x.id === s.id ? s : x)) : [s, ...p]));
-      setDlg((current) => ({ ...current, open: false, c: null }));
-      toast('Case saved');
-    }),
+      try {
+        const saved = await backend.saveCase(caseToSave);
+        setCases((previous) => (c.id
+          ? previous.map((item) => (item.id === saved.id ? saved : item))
+          : [saved, ...previous]));
+        if (!options?.keepOpen) setDlg((current) => ({ ...current, open: false, c: null }));
+        toast('Case saved');
+        return saved;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Could not save the case.';
+        toast(message);
+        return null;
+      }
+    },
 
     deleteCase: async (id) => {
       if (currentUser?.role === 'associate') {

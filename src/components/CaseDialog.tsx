@@ -69,8 +69,10 @@ function CaseDetails({ caseData, onEdit, onClose }: { caseData: Case; onEdit(): 
 
 function CaseForm({ initial }: { initial: Case | null }) {
   const { assoc, saveCase, deleteCase, closeCase, toast, currentUser, selectedBar } = useStore();
-  const isNew = !initial;
+  const [savedCase, setSavedCase] = useState<Case | null>(initial);
+  const isNew = !savedCase;
   const isAssociate = currentUser?.role === 'associate';
+  const newCaseFilesRef = useRef<HTMLInputElement>(null);
 
   const [f, setF] = useState<Case>(() => {
     if (initial) {
@@ -92,6 +94,10 @@ function CaseForm({ initial }: { initial: Case | null }) {
   });
 
   const [armed, setArmed] = useState(false);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
+  const [documentRefreshKey, setDocumentRefreshKey] = useState(0);
+  const [uploadError, setUploadError] = useState('');
   const set = <K extends keyof Case>(k: K, v: Case[K]) => setF((p) => ({ ...p, [k]: v }));
 
   function setStatus(s: Case['status']) {
@@ -127,13 +133,78 @@ function CaseForm({ initial }: { initial: Case | null }) {
     }
   }
 
-  function submit(e: FormEvent) {
+  async function uploadSelectedFiles(caseId: string, files: File[]) {
+    setUploadError('');
+    let uploaded = 0;
+    const warnings: string[] = [];
+
+    try {
+      for (const file of files) {
+        const body = new FormData();
+        body.append('file', file);
+        const response = await fetch(`/api/cases/${caseId}/documents`, { method: 'POST', body });
+        const result = await response.json() as { data?: CaseDocument[]; error?: string; warning?: string };
+        if (!response.ok) throw new Error(result.error || `Could not upload ${file.name}.`);
+        uploaded += result.data?.length ?? 1;
+        if (result.warning) warnings.push(result.warning);
+      }
+
+      setSelectedFiles([]);
+      setDocumentRefreshKey((key) => key + 1);
+      toast(warnings[0] || `${uploaded} document(s) added to the case.`);
+      return true;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Could not upload the selected files.';
+      setSelectedFiles(files.slice(uploaded));
+      setUploadError(uploaded
+        ? `${uploaded} file(s) uploaded. ${message} Retry the remaining files below.`
+        : message);
+      setDocumentRefreshKey((key) => key + 1);
+      toast(uploaded ? `${uploaded} file(s) uploaded. ${message}` : message);
+      return false;
+    }
+  }
+
+  function validateSelectedFiles(files: File[]) {
+    if (files.length > MAX_CASE_DOCUMENTS) return `Add no more than ${MAX_CASE_DOCUMENTS} files at a time.`;
+    if (files.some((file) => file.size > MAX_CASE_DOCUMENT_SIZE)) return 'Each file must be 20 MiB or smaller.';
+    if (files.reduce((total, file) => total + file.size, 0) > MAX_CASE_DOCUMENT_TOTAL_SIZE) {
+      return 'The total size for one upload must be 100 MiB or smaller.';
+    }
+    return '';
+  }
+
+  async function retrySelectedFiles() {
+    if (!f.id || !selectedFiles.length || isSaving) return;
+    setIsSaving(true);
+    try {
+      await uploadSelectedFiles(f.id, selectedFiles);
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function submit(e: FormEvent) {
     e.preventDefault();
     if (!f.title.trim()) { toast('Enter the case title'); return; }
+    const fileError = validateSelectedFiles(selectedFiles);
+    if (fileError) { toast(fileError); return; }
     const c: Case = { ...f };
     if (c.status === 'decided') c.next = '';
     else { c.decidedOn = ''; c.outcome = ''; }
-    saveCase(c);
+    setIsSaving(true);
+    try {
+      const saved = await saveCase(c, { keepOpen: true });
+      if (!saved) return;
+
+      setSavedCase(saved);
+      setF(saved);
+      if (newCaseFilesRef.current) newCaseFilesRef.current.value = '';
+      if (selectedFiles.length && !(await uploadSelectedFiles(saved.id, selectedFiles))) return;
+      closeCase();
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   const input = (label: string, k: keyof Case, type = 'text', ph = '') => (
@@ -188,6 +259,7 @@ function CaseForm({ initial }: { initial: Case | null }) {
             type="button"
             onClick={closeCase}
             title="Close"
+            disabled={isSaving}
             style={{
               display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
               width: 32, height: 32, flexShrink: 0,
@@ -321,7 +393,64 @@ function CaseForm({ initial }: { initial: Case | null }) {
         ))}
       </fieldset>
 
-      {!isNew && <CaseDocuments caseId={f.id} isAssociate={isAssociate} />}
+      {isNew ? (
+        <fieldset className="case-documents">
+          <legend className="sm mut">Case images and documents</legend>
+          {!LIVE ? (
+            <p className="sm mut">Configure Cloudflare D1 and the private R2 document bucket to attach case files. Demo mode never stores legal documents.</p>
+          ) : (
+            <>
+              <div className="case-document-upload">
+                <input
+                  ref={newCaseFilesRef}
+                  className="case-document-input"
+                  type="file"
+                  multiple
+                  accept={CASE_DOCUMENT_ACCEPT}
+                  onChange={(event) => setSelectedFiles(Array.from(event.target.files ?? []))}
+                  aria-label="Choose case images and documents from gallery"
+                />
+                <button
+                  type="button"
+                  className="ghost sm"
+                  onClick={() => newCaseFilesRef.current?.click()}
+                  disabled={isSaving}
+                >
+                  Choose from gallery
+                </button>
+              </div>
+              {selectedFiles.length > 0 && (
+                <ul className="case-selected-files">
+                  {selectedFiles.map((file, index) => (
+                    <li key={`${file.name}-${index}`}>{file.name} · {(file.size / (1024 * 1024)).toFixed(2)} MiB</li>
+                  ))}
+                </ul>
+              )}
+              <p className="sm mut">
+                Choose images, videos, PDFs, Word, or Excel files before saving. Up to 10 files (20 MiB each; 100 MiB total) are uploaded to private case storage after the case is saved.
+              </p>
+            </>
+          )}
+        </fieldset>
+      ) : (
+        <>
+          {selectedFiles.length > 0 && (
+            <fieldset className="case-documents">
+              <legend className="sm mut">Files waiting to upload</legend>
+              <ul className="case-selected-files">
+                {selectedFiles.map((file, index) => (
+                  <li key={`${file.name}-${index}`}>{file.name} · {(file.size / (1024 * 1024)).toFixed(2)} MiB</li>
+                ))}
+              </ul>
+              {uploadError && <p className="case-documents-error" role="alert">{uploadError}</p>}
+              <button type="button" className="pri sm" onClick={() => void retrySelectedFiles()} disabled={isSaving}>
+                {isSaving ? 'Uploading…' : 'Retry remaining uploads'}
+              </button>
+            </fieldset>
+          )}
+          <CaseDocuments key={documentRefreshKey} caseId={f.id} isAssociate={isAssociate} />
+        </>
+      )}
 
       {/* Action buttons */}
       <div className="act">
@@ -348,8 +477,8 @@ function CaseForm({ initial }: { initial: Case | null }) {
           </button>
         )}
         <span />
-        <button type="button" className="ghost" onClick={closeCase}>Cancel</button>
-        <button className="pri">Save case</button>
+        <button type="button" className="ghost" onClick={closeCase} disabled={isSaving}>Cancel</button>
+        <button className="pri" disabled={isSaving}>{isSaving ? 'Saving…' : 'Save case'}</button>
       </div>
     </form>
   );
@@ -370,6 +499,11 @@ type CaseActivity = {
   actor_name: string;
   created_at: string;
 };
+
+const MAX_CASE_DOCUMENTS = 10;
+const MAX_CASE_DOCUMENT_SIZE = 20 * 1024 * 1024;
+const MAX_CASE_DOCUMENT_TOTAL_SIZE = 100 * 1024 * 1024;
+const CASE_DOCUMENT_ACCEPT = 'image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx';
 
 function CaseHistory({ caseId, refreshKey: externalRefreshKey }: { caseId: string; refreshKey: number }) {
   const [activity, setActivity] = useState<CaseActivity[]>([]);
@@ -590,10 +724,10 @@ function CaseDocuments({
 
   return (
     <fieldset className="case-documents">
-      <legend className="sm mut">Documents</legend>
+      <legend className="sm mut">Case images and documents</legend>
       {!LIVE ? (
         <>
-          <button type="button" className="ghost sm" disabled>Add documents from gallery</button>
+          <button type="button" className="ghost sm" disabled>Add images/documents from gallery</button>
           <p className="sm mut">Configure Cloudflare D1 and the private R2 document bucket to upload or export files. Demo mode never stores legal documents.</p>
         </>
       ) : (
@@ -614,7 +748,7 @@ function CaseDocuments({
               onClick={() => inputRef.current?.click()}
               disabled={busy}
             >
-              Add documents from gallery
+              Add images/documents from gallery
             </button>
             <button type="button" className="pri sm" onClick={() => void uploadDocument()} disabled={busy || !selectedFiles.length}>
               {busy ? 'Uploading…' : 'Upload selected'}
@@ -643,11 +777,15 @@ function CaseDocuments({
                     <small>{(document.file_size / (1024 * 1024)).toFixed(2)} MB · {new Date(document.created_at).toLocaleDateString()}</small>
                   </div>
                   <div className="case-document-actions">
-                    <button type="button" className="ghost sm" onClick={() => void openDocument(document.id)}>
-                      Open
-                    </button>
+                    {(document.content_type.startsWith('image/') ||
+                      document.content_type.startsWith('video/') ||
+                      document.content_type === 'application/pdf') && (
+                      <button type="button" className="ghost sm" onClick={() => void openDocument(document.id)}>
+                        View
+                      </button>
+                    )}
                     <button type="button" className="ghost sm" onClick={() => void exportDocument(document.id)}>
-                      Export
+                      Download
                     </button>
                     <button type="button" className="dng sm" onClick={() => void removeDocument(document)} disabled={busy}>
                       {isAssociate ? 'Request delete' : 'Delete'}
