@@ -22,19 +22,12 @@ const CHAMBERS = [
     ur: 'چیمبر نمبر 20، زکریا بلاک، ڈسٹرکٹ کورٹس، ملتان۔',
   },
   {
-    en: 'Suit No. 125, Metro Plaza, CMH Chowk, opposite Shell Petrol Pump, Multan Cantt.',
-    ur: 'سوٹ نمبر 125، میٹرو پلازہ، سی ایم ایچ چوک، شیل پیٹرول پمپ کے سامنے، ملتان کینٹ۔',
+    en: 'Suit No. 126, Metro Plaza, CMH Chowk, opposite Shell Petrol Pump, Multan Cantt.',
+    ur: 'سوٹ نمبر 126، میٹرو پلازہ، سی ایم ایچ چوک، شیل پیٹرول پمپ کے سامنے، ملتان کینٹ۔',
   },
 ];
 
 const PRACTICE_AREAS = [
-  {
-    title: { en: 'Criminal defence & prosecution', ur: 'فوجداری دفاع و استغاثہ' },
-    description: {
-      en: 'Trial defence and prosecution, pre-arrest and post-arrest bail, and criminal appeals and revisions before the Court of Session and High Court.',
-      ur: 'مقدمات میں دفاع و استغاثہ، قبل از گرفتاری اور بعد از گرفتاری ضمانت، اور عدالتِ سیشن و ہائی کورٹ میں فوجداری اپیلیں اور نظرثانی۔',
-    },
-  },
   {
     title: { en: 'Civil & land revenue', ur: 'دیوانی و مال گزاری' },
     description: {
@@ -47,13 +40,6 @@ const PRACTICE_AREAS = [
     description: {
       en: 'Constitutional petitions under Article 199 and service, pension and employment matters before the Lahore High Court.',
       ur: 'آئین کے آرٹیکل 199 کے تحت آئینی درخواستیں، اور لاہور ہائی کورٹ میں سروس، پنشن اور ملازمت کے معاملات۔',
-    },
-  },
-  {
-    title: { en: 'Family law', ur: 'عائلی قانون' },
-    description: {
-      en: 'Dissolution, dower, maintenance, custody and guardianship before the Family and District Courts.',
-      ur: 'فیملی اور ڈسٹرکٹ کورٹس میں تنسیخِ نکاح، حق مہر، نان و نفقہ، حضانت اور سرپرستی کے معاملات۔',
     },
   },
   {
@@ -76,6 +62,36 @@ const PRACTICE_AREAS = [
       en: 'Succession certificates, letters of administration and inheritance partition under the Succession Act, 1925.',
       ur: 'Succession Act, 1925 کے تحت جانشینی سرٹیفکیٹ، خطوطِ انتظام اور وراثتی تقسیم کے معاملات۔',
     },
+  },
+];
+
+const FATHER_EXPERIENCE = [
+  {
+    en: 'Founded Garwah Law Chambers in 1977.',
+    ur: '1977 میں گڑواہ لا چیمبرز کی بنیاد رکھی۔',
+  },
+  {
+    en: 'Founder and Senior Advocate.',
+    ur: 'بانی اور سینئر ایڈووکیٹ۔',
+  },
+  {
+    en: 'Recognized for criminal-trial advocacy.',
+    ur: 'فوجداری مقدمات میں نمایاں وکالت کے لیے معروف۔',
+  },
+  {
+    en: 'His son, Advocate High Court Maher Yasir Habib Garwanh, carries the family into its second generation in court.',
+    ur: 'ان کے صاحبزادے، ایڈووکیٹ ہائی کورٹ ماہر یاسر حبیب گڑواہ، عدالت میں خاندان کی دوسری نسل کی نمائندگی کرتے ہیں۔',
+  },
+];
+
+const FATHER_AWARDS = [
+  {
+    en: 'Best Lawyer Award — Supreme Court.',
+    ur: 'سپریم کورٹ کی جانب سے بہترین وکیل کا ایوارڈ۔',
+  },
+  {
+    en: 'Layyah E-Media Association (LEMA) Award.',
+    ur: 'لیہ ای میڈیا ایسوسی ایشن (LEMA) کا ایوارڈ۔',
   },
 ];
 
@@ -424,17 +440,17 @@ export function PortfolioAbout() {
   return (
     <div className="portfolio-page">
       <PageIntro
-        eyebrow={ur ? 'چیمبر کا تعارف' : 'ABOUT THE CHAMBER'}
-        title={ur ? <>ایڈووکیٹ ہائی کورٹ<br /><em>ماہر یاسر حبیب گڑواہ</em></> : <>Advocate High Court<br /><em>Maher Yasir Habib Garwah</em></>}
+        eyebrow={ur ? 'خاندانی روایت' : 'A FAMILY LEGACY'}
+        title={ur ? <>بانی اور سینئر ایڈووکیٹ<br /><em>ماہر حبیب اللہ گڑواہ</em></> : <>Founder & Senior Advocate<br /><em>Maher Habib Ullah Garwanh</em></>}
         lead={ur
-          ? 'پنجاب بار کونسل میں 2015 اور لاہور ہائی کورٹ، ملتان بینچ میں 2017 سے اندراج۔ جنوبی پنجاب میں فوجداری، دیوانی، عائلی اور مال گزاری مقدمات کی ٹرائل و اپیلیٹ پریکٹس؛ لاہور ہائی کورٹ میں آئینی اور سروس معاملات میں پیشی۔'
-          : 'Enrolled with the Punjab Bar Council in 2015 and the Lahore High Court, Multan Bench, in 2017. Trial and appellate practice across South Punjab in criminal, civil, family and revenue matters, with appearances before the Lahore High Court in constitutional and service matters.'}
+          ? '1977 میں گڑواہ لا چیمبرز قائم کیے۔ ایڈووکیٹ ہائی کورٹ ماہر یاسر حبیب گڑواہ کے والد اور خاندان کی قانونی روایت کا اہم حصہ۔'
+          : 'Established Garwah Law Chambers in 1977. Father of Advocate High Court Maher Yasir Habib Garwanh and an important part of the family’s legal legacy.'}
       />
       <section className="portfolio-father-profile">
         <div className="portfolio-father-profile-image">
           <Image
             src="/senior-advocate-habib-ullah-garwah.jpg"
-            alt="Senior Advocate Habib Ullah Garwah"
+            alt="Founder and Senior Advocate Maher Habib Ullah Garwanh"
             width={768}
             height={1009}
             sizes="(max-width: 760px) calc(100vw - 48px), 38vw"
@@ -442,21 +458,44 @@ export function PortfolioAbout() {
         </div>
         <div className="portfolio-father-profile-copy">
           <p className="portfolio-eyebrow"><span /> {ur ? 'خاندان اور قانون' : 'FAMILY & THE LAW'}</p>
-          <p className="portfolio-father-kicker">{ur ? 'سینئر ایڈووکیٹ' : 'SENIOR ADVOCATE'}</p>
-          <h2>{ur ? 'حبیب اللہ گڑواہ' : 'Habib Ullah Garwah'}</h2>
+          <p className="portfolio-father-kicker">{ur ? 'بانی اور سینئر ایڈووکیٹ' : 'FOUNDER & SENIOR ADVOCATE'}</p>
+          <h2>{ur ? 'ماہر حبیب اللہ گڑواہ' : 'Maher Habib Ullah Garwanh'}</h2>
           <p className="portfolio-father-script">
-            {ur ? 'وکالت کی میراث، خاندان کی پہچان۔' : 'A family story, shaped by a life in law.'}
+            {ur ? '1977 سے قانون کی خدمت، نسل در نسل۔' : 'A law chamber founded in 1977. A legacy carried forward.'}
           </p>
           <p>
             {ur
-              ? 'سینئر ایڈووکیٹ حبیب اللہ گڑواہ، ایڈووکیٹ ہائی کورٹ ماہر یاسر حبیب گڑواہ کے والد ہیں۔ یہ تعارف اس خاندانی رشتے اور اس قانونی روایت کو خراجِ تحسین پیش کرتا ہے جو گڑواہ لا چیمبرز کی کہانی کا حصہ ہے۔'
-              : 'Senior Advocate Habib Ullah Garwah is the father of Advocate High Court Maher Yasir Habib Garwah. This profile honours that family bond and the legal tradition that forms part of the story of Garwah Law Chambers.'}
+              ? 'ماہر حبیب اللہ گڑواہ، ایڈووکیٹ ہائی کورٹ ماہر یاسر حبیب گڑواہ کے والد اور گڑواہ لا چیمبرز کے بانی ہیں۔ ان کی فوجداری مقدمات میں وکالت اور قانونی خدمات خاندان کی اس روایت کا حصہ ہیں جو اب عدالت میں دوسری نسل تک جاری ہے۔'
+              : 'Maher Habib Ullah Garwanh is the father of Advocate High Court Maher Yasir Habib Garwanh and the founder of Garwah Law Chambers. His criminal-trial advocacy and service to the law form part of a family tradition now carried into a second generation in court.'}
           </p>
           <Link className="portfolio-text-link" href="/experience">
-            {ur ? 'ان کے بارے میں مزید' : 'Read the family tribute'} <span aria-hidden="true">→</span>
+            {ur ? 'ان کے تجربے اور اعزازات' : 'Read his experience and awards'} <span aria-hidden="true">→</span>
           </Link>
         </div>
       </section>
+      <section className="portfolio-about-grid">
+        <article className="portfolio-info-card">
+          <span className="portfolio-info-icon"><PortfolioIcon name="work" /></span>
+          <h2>{ur ? 'تجربہ اور قانونی روایت' : 'Experience & legal legacy'}</h2>
+          <ul className="portfolio-profile-list">
+            {FATHER_EXPERIENCE.map((item) => <li key={item.en}>{ur ? item.ur : item.en}</li>)}
+          </ul>
+        </article>
+        <article className="portfolio-info-card">
+          <span className="portfolio-info-icon"><PortfolioIcon name="courthouse" /></span>
+          <h2>{ur ? 'اعزازات' : 'Awards & recognition'}</h2>
+          <ul className="portfolio-profile-list">
+            {FATHER_AWARDS.map((award) => <li key={award.en}>{ur ? award.ur : award.en}</li>)}
+          </ul>
+        </article>
+      </section>
+      <PageIntro
+        eyebrow={ur ? 'چیمبر کا تعارف' : 'ABOUT THE CHAMBER'}
+        title={ur ? <>ایڈووکیٹ ہائی کورٹ<br /><em>ماہر یاسر حبیب گڑواہ</em></> : <>Advocate High Court<br /><em>Maher Yasir Habib Garwanh</em></>}
+        lead={ur
+          ? 'عدالت میں خاندان کی دوسری نسل۔ پنجاب بار کونسل میں 2015 اور لاہور ہائی کورٹ، ملتان بینچ میں 2017 سے اندراج۔ دیوانی و مال گزاری، آئینی و سروس، تجارتی و بینکاری، ملازمت و محنت، اور جانشینی و وراثت کے معاملات۔'
+          : 'The second generation in court. Enrolled with the Punjab Bar Council in 2015 and the Lahore High Court, Multan Bench, in 2017. Practice includes civil and land revenue, constitutional and service, commercial and banking, employment and labour, and succession and inheritance matters.'}
+      />
       <section className="portfolio-about-grid">
         <article className="portfolio-info-card">
           <span className="portfolio-info-icon"><PortfolioIcon name="education" /></span>
@@ -538,44 +577,60 @@ export function PortfolioExperience() {
     <div className="portfolio-page portfolio-experience-page">
       <PageIntro
         eyebrow={ur ? 'قانونی روایت' : 'A FAMILY LEGACY'}
-        title={ur ? <>سینئر ایڈووکیٹ<br /><em>حبیب اللہ گڑواہ</em></> : <>Senior Advocate<br /><em>Habib Ullah Garwah</em></>}
+        title={ur ? <>بانی اور سینئر ایڈووکیٹ<br /><em>ماہر حبیب اللہ گڑواہ</em></> : <>Founder & Senior Advocate<br /><em>Maher Habib Ullah Garwanh</em></>}
         lead={ur
-          ? 'ایک بیٹے کی جانب سے اپنے والد اور خاندان کی قانونی روایت کو خراجِ تحسین۔'
-          : 'A son’s tribute to his father, and to the family’s connection with the law.'}
+          ? '1977 میں قائم کردہ گڑواہ لا چیمبرز اور عدالت میں جاری دوسری نسل کی خاندانی قانونی روایت۔'
+          : 'Founded Garwah Law Chambers in 1977; his legal legacy continues with a second generation in court.'}
       />
       <section className="portfolio-experience-feature">
         <div className="portfolio-experience-image">
           <Image
             src="/senior-advocate-habib-ullah-garwah-at-lectern.jpg"
-            alt="Senior Advocate Habib Ullah Garwah speaking at a lectern"
+            alt="Founder and Senior Advocate Maher Habib Ullah Garwanh speaking at a lectern"
             width={1152}
             height={768}
             sizes="(max-width: 760px) calc(100vw - 48px), 54vw"
             priority
           />
-          <span>{ur ? 'سینئر ایڈووکیٹ حبیب اللہ گڑواہ' : 'SENIOR ADVOCATE HABIB ULLAH GARWAH'}</span>
+          <span>{ur ? 'بانی اور سینئر ایڈووکیٹ ماہر حبیب اللہ گڑواہ' : 'FOUNDER & SENIOR ADVOCATE MAHER HABIB ULLAH GARWANH'}</span>
         </div>
         <div className="portfolio-experience-copy">
           <p className="portfolio-eyebrow"><span /> {ur ? 'ایک خاندانی خراجِ تحسین' : 'A PERSONAL TRIBUTE'}</p>
           <p className="portfolio-experience-script">
-            {ur ? 'قانون کی خدمت، نسل در نسل۔' : 'A life in law. A legacy carried forward.'}
+            {ur ? '1977 سے قانون کی خدمت، نسل در نسل۔' : 'A law chamber founded in 1977. A legacy carried forward.'}
           </p>
           <p>
             {ur
-              ? 'حبیب اللہ گڑواہ، ماہر یاسر حبیب گڑواہ کے والد ہیں۔ گڑواہ لا چیمبرز میں ان کا تعارف اس خاندانی رشتے اور اس احترام کے ساتھ کیا جاتا ہے جو خاندان قانون کے پیشے کے لیے رکھتا ہے۔'
-              : 'Habib Ullah Garwah is the father of Maher Yasir Habib Garwah. At Garwah Law Chambers, we honour him as part of the family story behind the practice and the respect for the legal profession shared across generations.'}
+              ? 'ماہر حبیب اللہ گڑواہ نے 1977 میں گڑواہ لا چیمبرز قائم کیے۔ وہ بانی اور سینئر ایڈووکیٹ ہیں، اور فوجداری مقدمات میں اپنی وکالت کے لیے معروف ہیں۔ ان کے صاحبزادے ایڈووکیٹ ہائی کورٹ ماہر یاسر حبیب گڑواہ عدالت میں خاندان کی دوسری نسل ہیں۔'
+              : 'Maher Habib Ullah Garwanh founded Garwah Law Chambers in 1977. As its Founder and Senior Advocate, he is recognized for criminal-trial advocacy. His son, Advocate High Court Maher Yasir Habib Garwanh, represents the family’s second generation in court.'}
           </p>
           <p>
             {ur
-              ? 'یہ صفحہ ایک بیٹے کی جانب سے اپنے والد کے لیے احترام اور تشکر کا اظہار ہے۔'
-              : 'This page is a son’s expression of respect and gratitude for his father.'}
+              ? 'ان کی خدمات کو سپریم کورٹ کے بہترین وکیل ایوارڈ اور لیہ ای میڈیا ایسوسی ایشن (LEMA) کے ایوارڈ سے بھی سراہا گیا۔'
+              : 'His work has also been recognized with the Supreme Court Best Lawyer Award and an award from Layyah E-Media Association (LEMA).'}
           </p>
           <div className="portfolio-experience-signoff">
             <span>{ur ? 'خراجِ تحسین کے ساتھ' : 'With respect and gratitude'}</span>
-            <strong>{ur ? 'ماہر یاسر حبیب گڑواہ' : 'Maher Yasir Habib Garwah'}</strong>
-            <small>{ur ? 'ایڈووکیٹ ہائی کورٹ' : 'Advocate High Court'}</small>
+            <strong>{ur ? 'ماہر یاسر حبیب گڑواہ' : 'Maher Yasir Habib Garwanh'}</strong>
+            <small>{ur ? 'عدالت میں دوسری نسل · ایڈووکیٹ ہائی کورٹ' : 'Second generation in court · Advocate High Court'}</small>
           </div>
         </div>
+      </section>
+      <section className="portfolio-about-grid">
+        <article className="portfolio-info-card">
+          <span className="portfolio-info-icon"><PortfolioIcon name="work" /></span>
+          <h2>{ur ? 'تجربہ اور قانونی روایت' : 'Experience & legal legacy'}</h2>
+          <ul className="portfolio-profile-list">
+            {FATHER_EXPERIENCE.map((item) => <li key={item.en}>{ur ? item.ur : item.en}</li>)}
+          </ul>
+        </article>
+        <article className="portfolio-info-card">
+          <span className="portfolio-info-icon"><PortfolioIcon name="courthouse" /></span>
+          <h2>{ur ? 'اعزازات' : 'Awards & recognition'}</h2>
+          <ul className="portfolio-profile-list">
+            {FATHER_AWARDS.map((award) => <li key={award.en}>{ur ? award.ur : award.en}</li>)}
+          </ul>
+        </article>
       </section>
       <div className="portfolio-experience-back">
         <Link className="portfolio-text-link" href="/about">

@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "garwah-law-chamber",
+  "account_id": "beef512452687d22f8781ed73a433b1e",
   "main": "worker.js",
   "compatibility_date": "2026-11-24",
   "compatibility_flags": [
@@ -15,6 +16,7 @@
     {
       "binding": "DB",
       "database_name": "garwah-law-chamber",
+      "database_id": "9fbe5f92-3e92-46d3-a714-2d422538d77c",
       "migrations_dir": "migrations"
     }
   ],

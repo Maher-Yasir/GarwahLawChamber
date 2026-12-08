@@ -25,21 +25,13 @@ For production-runtime testing with local Cloudflare bindings:
 
 ## Cloudflare resources
 
-1. Log in to Wrangler and create the D1 database:
+1. Log in to Wrangler. The configured Cloudflare account and production D1 database are set in `wrangler.jsonc`:
 
    ```powershell
    npx wrangler login
-   npx wrangler d1 create garwah-law-chamber
    ```
 
-   Copy the returned database ID into `wrangler.jsonc` as `database_id` in the `garwah-law-chamber` D1 binding.
-2. Create the private R2 bucket:
-
-   ```powershell
-   npx wrangler r2 bucket create garwah-law-chamber-documents
-   ```
-
-   Do not enable public access or attach a public custom domain. The application serves documents only through authenticated routes.
+2. The private `garwah-law-chamber-documents` R2 bucket is configured for the `CASE_DOCUMENTS` binding. Do not enable public access or attach a public custom domain; the application serves documents only through authenticated routes.
 3. Apply the schema to the remote database and generate binding types:
 
    ```powershell
@@ -73,6 +65,8 @@ For production-runtime testing with local Cloudflare bindings:
    npm run deploy
    ```
 
+   The current deployment is available at `https://garwah-law-chamber.garwahlawchamber.workers.dev`; no custom domain is required.
+
    The Worker has daily reminder and backup triggers at 13:00 and 14:00 UTC respectively (18:00 and 19:00 Pakistan time). The wrapper in `worker.js` routes these events to the protected API handlers. Scheduled triggers run only after the Worker has been deployed.
 
 ## Create the first Super Admin
@@ -90,7 +84,7 @@ $body = @{
 
 Invoke-RestMethod `
   -Method Post `
-  -Uri "https://<worker-domain>/api/auth/bootstrap" `
+  -Uri "https://garwah-law-chamber.garwahlawchamber.workers.dev/api/auth/bootstrap" `
   -Headers @{ Authorization = "Bearer $setupSecret" } `
   -ContentType "application/json" `
   -Body $body
@@ -110,7 +104,7 @@ Passwords are stored as scrypt hashes. Changing a password revokes other active 
 - Legal documents are stored in the private `CASE_DOCUMENTS` R2 bucket. The gallery accepts up to 10 supported files, 20 MiB per file, and 100 MiB total; each file is sent separately to keep Worker memory use bounded.
 - Associates can request deletion; only the Super Admin can approve. Direct case deletion and approved case-deletion requests have a five-second Undo window. Document deletions remain immediate after confirmation.
 - D1 snapshots are not an independent disaster-recovery backup. Arrange and test separate backups for both D1 and R2 before storing production case records.
-- `migrations/0001_init.sql` creates a new database schema; it does **not** copy existing Supabase rows or stored documents. If moving existing production data, export and validate accounts, cases, associates, settings, and files into D1/R2 before switching traffic. Keep the source database and files until the migration is verified. The legacy `supabase/schema.sql` is not used by the Cloudflare application.
+- `migrations/0001_init.sql` creates the D1 schema only; it does not copy local demo data or uploaded files. The production database starts empty, so create the first Super Admin after deployment and add records through the CRM.
 
 ## Contact email
 

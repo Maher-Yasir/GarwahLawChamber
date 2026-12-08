@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { PortfolioExperience } from '@/components/PortfolioPages';
 
 export const metadata: Metadata = {
-  title: 'Senior Advocate Habib Ullah Garwah | Garwah Law Chambers',
-  description: 'A family tribute to Senior Advocate Habib Ullah Garwah, father of Advocate High Court Maher Yasir Habib Garwah.',
+  title: 'Founder & Senior Advocate Maher Habib Ullah Garwanh | Garwah Law Chambers',
+  description: 'Founder of Garwah Law Chambers in 1977, recognized for criminal-trial advocacy, and father of second-generation Advocate High Court Maher Yasir Habib Garwanh.',
 };
 
 export default function ExperiencePage() {

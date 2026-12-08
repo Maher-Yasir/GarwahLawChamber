@@ -11,5 +11,4 @@ node_modules
 cloudflare-env.d.ts
 next-env.d.ts
 .vercel
-supabase/.temp/
 tsconfig.tsbuildinfo
