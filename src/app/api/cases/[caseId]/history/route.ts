@@ -6,10 +6,10 @@ export const dynamic = 'force-dynamic';
 
 type RouteContext = { params: Promise<{ caseId: string }> };
 
-export async function GET(_req: Request, { params }: RouteContext) {
+export async function GET(req: Request, { params }: RouteContext) {
   try {
     const { caseId } = await params;
-    const auth = await authenticateActor();
+    const auth = await authenticateActor(req);
     if (!auth.authorized) return auth.response;
 
     const access = await authorizeCaseAccess(auth.actor, caseId);

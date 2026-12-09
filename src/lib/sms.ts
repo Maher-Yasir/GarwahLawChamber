@@ -18,7 +18,17 @@ export async function sendSms(phone: string, text: string): Promise<string> {
   if (!SMS_API_URL || !SMS_API_KEY || !SMS_SENDER_ID) {
     throw new Error('SMS gateway settings are not configured.');
   }
-  const res = await fetch(SMS_API_URL, {
+  let gatewayUrl: URL;
+  try {
+    gatewayUrl = new URL(SMS_API_URL);
+  } catch {
+    throw new Error('SMS gateway URL is invalid.');
+  }
+  if (gatewayUrl.protocol !== 'https:' || gatewayUrl.username || gatewayUrl.password) {
+    throw new Error('SMS gateway URL must use HTTPS and cannot include credentials.');
+  }
+
+  const res = await fetch(gatewayUrl, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -29,6 +39,7 @@ export async function sendSms(phone: string, text: string): Promise<string> {
       to: normalizePk(phone),
       message: text,
     }),
+    signal: AbortSignal.timeout(10_000),
   });
   const response = (await res.text()).slice(0, 500);
   if (!res.ok) throw new Error(`SMS provider returned HTTP ${res.status}: ${response}`);

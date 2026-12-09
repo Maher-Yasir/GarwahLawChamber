@@ -2,7 +2,8 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import Script from 'next/script';
+import { useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { usePortfolioLocale } from '@/components/PortfolioLayout';
 import { WhatsAppIcon } from '@/components/WhatsAppLink';
@@ -769,12 +770,43 @@ export function PortfolioExperience() {
 
 export function PortfolioContact() {
   const ur = usePortfolioLocale() === 'ur';
-  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'saved' | 'email_failed' | 'error'>('idle');
+  const [status, setStatus] = useState<
+    'idle' | 'sending' | 'sent' | 'saved' | 'email_failed' | 'error' |
+    'captcha_required' | 'captcha_unavailable' | 'rate_limited'
+  >('idle');
+  const [captchaSiteKey, setCaptchaSiteKey] = useState('');
+  const [captchaChecked, setCaptchaChecked] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadCaptchaConfiguration() {
+      try {
+        const response = await fetch('/api/contact', { cache: 'no-store', signal: controller.signal });
+        const result = await response.json() as { siteKey?: string };
+        if (response.ok && typeof result.siteKey === 'string') setCaptchaSiteKey(result.siteKey);
+      } catch {
+        if (!controller.signal.aborted) setStatus('captcha_unavailable');
+      } finally {
+        if (!controller.signal.aborted) setCaptchaChecked(true);
+      }
+    }
+    void loadCaptchaConfiguration();
+    return () => controller.abort();
+  }, []);
 
   async function submitContact(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const fields = new FormData(form);
+    const captchaToken = fields.get('cf-turnstile-response');
+    if (!captchaSiteKey) {
+      setStatus('captcha_unavailable');
+      return;
+    }
+    if (typeof captchaToken !== 'string' || !captchaToken.trim()) {
+      setStatus('captcha_required');
+      return;
+    }
     setStatus('sending');
 
     try {
@@ -788,19 +820,30 @@ export function PortfolioContact() {
           subject: fields.get('subject'),
           message: fields.get('message'),
           locale: ur ? 'ur' : 'en',
+          captchaToken,
         }),
       });
       const result = await response.json() as { status?: string };
 
       if (result.status === 'sent' && response.ok) {
         form.reset();
+        window.turnstile?.reset();
         setStatus('sent');
       } else if (result.status === 'email_not_configured') {
         form.reset();
+        window.turnstile?.reset();
         setStatus('saved');
       } else if (result.status === 'email_failed') {
         form.reset();
+        window.turnstile?.reset();
         setStatus('email_failed');
+      } else if (response.status === 429) {
+        setStatus('rate_limited');
+      } else if (result.status === 'captcha_unavailable') {
+        setStatus('captcha_unavailable');
+      } else if (result.status === 'captcha_failed') {
+        window.turnstile?.reset();
+        setStatus('captcha_required');
       } else {
         setStatus('error');
       }
@@ -811,6 +854,12 @@ export function PortfolioContact() {
 
   return (
     <div className="portfolio-page">
+      {captchaSiteKey && (
+        <Script
+          src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+          strategy="afterInteractive"
+        />
+      )}
       <PageIntro
         eyebrow={ur ? 'رابطہ' : 'CONTACT'}
         title={ur ? <>چیمبر سے<br /><em>رابطہ کریں۔</em></> : <>Get in touch<br /><em>with the chamber.</em></>}
@@ -847,12 +896,24 @@ export function PortfolioContact() {
                 <textarea name="message" rows={5} maxLength={5000} required />
               </label>
             </div>
+            {captchaSiteKey && (
+              <div
+                className="cf-turnstile"
+                data-sitekey={captchaSiteKey}
+                data-action="contact"
+                data-size="compact"
+              />
+            )}
             <p className="portfolio-contact-form-disclaimer">
               {ur
                 ? 'یہ فارم عمومی استفسارات کے لیے ہے۔ مقدمے کی تفصیلات، خفیہ معلومات یا دستاویزات شامل نہ کریں۔ یہ پیغام وکیل اور مؤکل کا تعلق قائم نہیں کرتا۔'
                 : 'Use this form for general enquiries only. Do not include case details, confidential information, or documents. Sending a message does not create a lawyer-client relationship.'}
             </p>
-            <button className="portfolio-primary portfolio-contact-submit" type="submit" disabled={status === 'sending'}>
+            <button
+              className="portfolio-primary portfolio-contact-submit"
+              type="submit"
+              disabled={status === 'sending' || !captchaSiteKey}
+            >
               {status === 'sending'
                 ? (ur ? 'بھیجا جا رہا ہے…' : 'Sending…')
                 : (ur ? 'پیغام بھیجیں' : 'Send enquiry')}
@@ -861,7 +922,7 @@ export function PortfolioContact() {
             {status !== 'idle' && status !== 'sending' && (
               <p
                 className={`portfolio-contact-form-status portfolio-contact-form-status-${status}`}
-                role={status === 'error' || status === 'email_failed' ? 'alert' : 'status'}
+                role={status === 'error' || status === 'email_failed' || status === 'captcha_unavailable' ? 'alert' : 'status'}
                 aria-live="polite"
               >
                 {status === 'sent' && (ur ? 'آپ کا پیغام بھیج دیا گیا ہے۔' : 'Your enquiry was sent to the chamber.')}
@@ -874,6 +935,22 @@ export function PortfolioContact() {
                 {status === 'error' && (ur
                   ? 'پیغام محفوظ نہیں ہو سکا۔ براہِ کرم دوبارہ کوشش کریں یا فون یا واٹس ایپ کریں۔'
                   : 'We could not save your enquiry. Please try again or call or WhatsApp the chamber.')}
+                {status === 'captcha_required' && (ur
+                  ? 'براہِ کرم انسانی تصدیق مکمل کریں۔'
+                  : 'Please complete the human verification challenge before sending.')}
+                {status === 'captcha_unavailable' && (ur
+                  ? 'آن لائن فارم عارضی طور پر دستیاب نہیں۔ براہِ کرم فون یا واٹس ایپ کریں۔'
+                  : 'The protected enquiry form is temporarily unavailable. Please call or WhatsApp the chamber.')}
+                {status === 'rate_limited' && (ur
+                  ? 'بہت زیادہ کوششیں ہوئیں۔ براہِ کرم کچھ دیر بعد دوبارہ کوشش کریں۔'
+                  : 'Too many attempts. Please wait a moment before trying again.')}
+              </p>
+            )}
+            {captchaChecked && !captchaSiteKey && status === 'idle' && (
+              <p className="portfolio-contact-form-status portfolio-contact-form-status-error" role="status">
+                {ur
+                  ? 'آن لائن فارم عارضی طور پر دستیاب نہیں۔ براہِ کرم فون یا واٹس ایپ کریں۔'
+                  : 'The protected enquiry form is temporarily unavailable. Please call or WhatsApp the chamber.'}
               </p>
             )}
           </form>

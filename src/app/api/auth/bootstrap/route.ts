@@ -1,29 +1,49 @@
 import { timingSafeEqual } from 'crypto';
 import { NextResponse } from 'next/server';
-import { bootstrapAdmin, getUserById } from '@/lib/chamber-ops';
+import { bootstrapAdmin, getUserById, recordSecurityEvent } from '@/lib/chamber-ops';
 import { hashPassword } from '@/lib/password';
 import { cloudflareEnv } from '@/lib/server-db';
 import { setSession } from '@/lib/session';
+import { checkRateLimit, rejectCrossOriginRequest } from '@/lib/rate-limit';
+import { readJsonBody } from '@/lib/request-validation';
 
 export async function POST(req: Request) {
-  const setupSecret = (await cloudflareEnv()).INITIAL_ADMIN_SETUP_SECRET;
-  if (!setupSecret || setupSecret.length < 32) {
-    return NextResponse.json({ error: 'Initial admin setup is not enabled.' }, { status: 503 });
-  }
-
-  const authorization = req.headers.get('authorization') ?? '';
-  const suppliedSecret = Buffer.from(authorization.replace(/^Bearer\s+/i, ''));
-  const expectedSecret = Buffer.from(setupSecret);
-  if (
-    !/^Bearer\s+/i.test(authorization) ||
-    suppliedSecret.length !== expectedSecret.length ||
-    !timingSafeEqual(suppliedSecret, expectedSecret)
-  ) {
-    return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
-  }
+  const rateLimitResponse = await checkRateLimit(req, 'auth');
+  if (rateLimitResponse) return rateLimitResponse;
+  const originResponse = rejectCrossOriginRequest(req);
+  if (originResponse) return originResponse;
 
   try {
-    const rawBody: unknown = await req.json();
+    const setupSecret = (await cloudflareEnv()).INITIAL_ADMIN_SETUP_SECRET;
+    if (!setupSecret || setupSecret.length < 32) {
+      return NextResponse.json({ error: 'Initial admin setup is not enabled.' }, { status: 503 });
+    }
+
+    const authorization = req.headers.get('authorization') ?? '';
+    const suppliedSecret = Buffer.from(authorization.replace(/^Bearer\s+/i, ''));
+    const expectedSecret = Buffer.from(setupSecret);
+    if (
+      !/^Bearer\s+/i.test(authorization) ||
+      suppliedSecret.length !== expectedSecret.length ||
+      !timingSafeEqual(suppliedSecret, expectedSecret)
+    ) {
+      return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
+    }
+
+    const parsedBody = await readJsonBody(req, 16 * 1024);
+    if (!parsedBody.ok) {
+      return NextResponse.json(
+        {
+          error: parsedBody.reason === 'too_large'
+            ? 'Request is too large.'
+            : parsedBody.reason === 'unreadable'
+              ? 'Could not read the request. Please try again.'
+              : 'Invalid setup details.',
+        },
+        { status: parsedBody.reason === 'too_large' ? 413 : parsedBody.reason === 'unreadable' ? 500 : 400 },
+      );
+    }
+    const rawBody = parsedBody.value;
     if (typeof rawBody !== 'object' || rawBody === null || Array.isArray(rawBody)) {
       return NextResponse.json({ error: 'Invalid setup details.' }, { status: 400 });
     }
@@ -56,9 +76,18 @@ export async function POST(req: Request) {
 
     const user = await getUserById(userId);
     if (!user) throw new Error('Initial admin was created but could not be loaded.');
+    await recordSecurityEvent({
+      actorId: user.id,
+      actorRole: user.role,
+      action: 'admin.bootstrap',
+      targetType: 'user',
+      targetId: user.id,
+      outcome: 'success',
+    });
     await setSession(user.id, user.sessionVersion ?? 1);
     return NextResponse.json({ user }, { status: 201 });
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
+    console.error('Initial admin setup failed:', error);
+    return NextResponse.json({ error: 'Could not complete the initial admin setup.' }, { status: 500 });
   }
 }

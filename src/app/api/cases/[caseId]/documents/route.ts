@@ -4,12 +4,15 @@ import { caseDocumentsBucket } from '@/lib/case-files';
 import { authenticateActor, authorizeCaseAccess } from '@/lib/server-authorization';
 import { serviceDb } from '@/lib/server-db';
 import * as ops from '@/lib/chamber-ops';
+import { readFormData } from '@/lib/request-validation';
+import { hasAllowedFileSignature } from '@/lib/upload-validation';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const MAX_BATCH_SIZE = MAX_FILE_SIZE;
+const MAX_FORM_SIZE = MAX_BATCH_SIZE + 256 * 1024;
 const MAX_FILES_PER_UPLOAD = 10;
 const FILE_TYPES: Record<string, string> = {
   pdf: 'application/pdf',
@@ -50,7 +53,7 @@ type CaseDocument = {
 export async function GET(_req: Request, { params }: RouteContext) {
   try {
     const { caseId } = await params;
-    const auth = await authenticateActor();
+    const auth = await authenticateActor(_req);
     if (!auth.authorized) return auth.response;
 
     const access = await authorizeCaseAccess(auth.actor, caseId);
@@ -77,18 +80,26 @@ export async function GET(_req: Request, { params }: RouteContext) {
 export async function POST(req: Request, { params }: RouteContext) {
   try {
     const { caseId } = await params;
-    const auth = await authenticateActor();
+    const auth = await authenticateActor(req, 'upload');
     if (!auth.authorized) return auth.response;
 
     const access = await authorizeCaseAccess(auth.actor, caseId);
     if (!access.authorized) return access.response;
 
-    let form: FormData;
-    try {
-      form = await req.formData();
-    } catch {
-      return NextResponse.json({ error: 'Choose a document to upload.' }, { status: 400 });
+    const parsedForm = await readFormData(req, MAX_FORM_SIZE);
+    if (!parsedForm.ok) {
+      return NextResponse.json(
+        {
+          error: parsedForm.reason === 'too_large'
+            ? 'The upload request is too large.'
+            : parsedForm.reason === 'unreadable'
+              ? 'Could not read the upload. Please try again.'
+              : 'Choose a document to upload.',
+        },
+        { status: parsedForm.reason === 'too_large' ? 413 : parsedForm.reason === 'unreadable' ? 500 : 400 },
+      );
     }
+    const form = parsedForm.value;
 
     const entries = form.getAll('files');
     const fileEntries = entries.length ? entries : form.getAll('file');
@@ -101,14 +112,20 @@ export async function POST(req: Request, { params }: RouteContext) {
     }
 
     let batchSize = 0;
-    const validatedFiles: { file: File; fileName: string; extension: string; contentType: string }[] = [];
+    const validatedFiles: {
+      fileName: string;
+      extension: string;
+      contentType: string;
+      bytes: Uint8Array;
+      fileSize: number;
+    }[] = [];
     for (const file of files) {
       if (file.size < 1 || file.size > MAX_FILE_SIZE) {
         return NextResponse.json({ error: 'Each file must be between 1 byte and 20 MiB.' }, { status: 413 });
       }
       batchSize += file.size;
       if (batchSize > MAX_BATCH_SIZE) {
-        return NextResponse.json({ error: 'The total size for one upload must be 100 MiB or smaller.' }, { status: 413 });
+        return NextResponse.json({ error: 'The total size for one upload must be 20 MiB or smaller.' }, { status: 413 });
       }
 
       const fileName = file.name.replace(/[\\/\u0000-\u001f\u007f]/g, '_').trim();
@@ -120,7 +137,20 @@ export async function POST(req: Request, { params }: RouteContext) {
           { status: 415 },
         );
       }
-      validatedFiles.push({ file, fileName, extension, contentType });
+      let bytes: Uint8Array;
+      try {
+        bytes = new Uint8Array(await file.arrayBuffer());
+      } catch (readError) {
+        console.error('Could not read selected case file:', readError);
+        return NextResponse.json({ error: 'Could not read all selected files. No documents were added.' }, { status: 500 });
+      }
+      if (!hasAllowedFileSignature(extension, bytes)) {
+        return NextResponse.json(
+          { error: 'The file contents do not match the selected file type.' },
+          { status: 415 },
+        );
+      }
+      validatedFiles.push({ fileName, extension, contentType, bytes, fileSize: file.size });
     }
 
     const db = await serviceDb();
@@ -147,18 +177,10 @@ export async function POST(req: Request, { params }: RouteContext) {
 
     for (const item of validatedFiles) {
       const storagePath = `${caseId}/${randomUUID()}.${item.extension}`;
-      let bytes: Uint8Array;
-      try {
-        bytes = new Uint8Array(await item.file.arrayBuffer());
-      } catch (readError) {
-        console.error('Could not read selected case file:', readError);
-        await cleanupUploadedPaths();
-        return NextResponse.json({ error: 'Could not read all selected files. No documents were added.' }, { status: 500 });
-      }
 
       try {
         uploadedPaths.push(storagePath);
-        await bucket.put(storagePath, bytes, {
+        await bucket.put(storagePath, item.bytes, {
           httpMetadata: { contentType: item.contentType },
         });
       } catch (uploadError) {
@@ -174,7 +196,7 @@ export async function POST(req: Request, { params }: RouteContext) {
         case_id: caseId,
         file_name: item.fileName,
         content_type: item.contentType,
-        file_size: item.file.size,
+        file_size: item.fileSize,
         storage_path: storagePath,
         uploaded_by: auth.actor.id,
         created_at: new Date().toISOString(),
@@ -220,6 +242,14 @@ export async function POST(req: Request, { params }: RouteContext) {
       console.error('Documents uploaded but their history entry could not be recorded:', activityError);
       historyWarning = 'Documents were uploaded, but their history entry could not be recorded.';
     }
+    await ops.recordSecurityEvent({
+      actorId: auth.actor.id,
+      actorRole: auth.actor.role,
+      action: 'document.upload',
+      targetType: 'case',
+      targetId: caseId,
+      outcome: 'success',
+    });
 
     const data = rows.map(({ id, file_name, content_type, file_size, uploaded_by, created_at }) => ({
       id,
@@ -231,6 +261,12 @@ export async function POST(req: Request, { params }: RouteContext) {
     }));
     return NextResponse.json({ data, warning: historyWarning }, { status: 201 });
   } catch (error) {
+    if (error instanceof ops.SecurityAuditLogError) {
+      return NextResponse.json(
+        { error: 'The documents were uploaded, but their security audit record could not be saved.' },
+        { status: 500 },
+      );
+    }
     console.error('Case document upload failed:', error);
     return NextResponse.json({ error: 'Could not upload the document.' }, { status: 500 });
   }

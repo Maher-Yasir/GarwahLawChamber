@@ -12,6 +12,7 @@ npm run dev
 ```
 
 Open `http://localhost:3000`. `npm run dev` uses the non-persistent demo CRM; it does not save legal documents. Do not use demo mode for real client or case information.
+The seeded demo accounts have no default passwords; in development, sign in with a seeded username and any non-empty password. Production authentication always uses D1-backed accounts.
 
 For production-runtime testing with local Cloudflare bindings:
 
@@ -32,6 +33,9 @@ For production-runtime testing with local Cloudflare bindings:
    ```
 
 2. The private `garwah-law-chamber-documents` R2 bucket is configured for the `CASE_DOCUMENTS` binding. Do not enable public access or attach a public custom domain; the application serves documents only through authenticated routes.
+
+   Native Worker rate-limit bindings are configured for authentication (5/minute), public submissions (10/minute), general API traffic (120/minute), and uploads (15/minute, allowing the 10-file gallery flow). They use Cloudflare's trusted `CF-Connecting-IP` value and are colo-local best-effort limits, not a globally strict counter. Use a Durable Object if global serialization is required.
+
 3. Apply the schema to the remote database and generate binding types:
 
    ```powershell
@@ -44,7 +48,12 @@ For production-runtime testing with local Cloudflare bindings:
    npx wrangler secret put SESSION_SECRET
    npx wrangler secret put INITIAL_ADMIN_SETUP_SECRET
    npx wrangler secret put CRON_SECRET
+   npx wrangler secret put TURNSTILE_SECRET_KEY
+   npx wrangler secret put TURNSTILE_SITE_KEY
    ```
+
+   `SESSION_SECRET` and `CRON_SECRET` must each be at least 32 characters. Scheduled jobs and session issuance fail closed if their secrets are missing or too short.
+   The contact form also fails closed unless both Turnstile keys are configured. Create a Turnstile widget for the hostnames serving the site, then set its site and secret keys; add the future custom domain to the widget when DNS is connected. Never put the secret key in client code or commit it.
 
    Optional integration secrets:
 
@@ -68,6 +77,10 @@ For production-runtime testing with local Cloudflare bindings:
    The current deployment is available at `https://garwah-law-chamber.garwahlawchamber.workers.dev`; no custom domain is required.
 
    The Worker has daily reminder and backup triggers at 13:00 and 14:00 UTC respectively (18:00 and 19:00 Pakistan time). The wrapper in `worker.js` routes these events to the protected API handlers. Scheduled triggers run only after the Worker has been deployed.
+
+## Custom domain (pending)
+
+The domain purchased through Hostinger does not need to be purchased again. The Worker currently has no custom-domain route because the exact hostname has not yet been connected to Cloudflare. After adding the domain to Cloudflare, update the registrar nameservers there (preserving any email-related DNS records), attach the chosen hostname to this Worker, enable Cloudflare HTTPS redirection, and add that hostname to the Turnstile widget. Verify TLS, HTTPS redirects, security headers, and contact verification on the custom hostname before extending HSTS to subdomains or requesting preload. These steps require the domain to be active in the Cloudflare account.
 
 ## Create the first Super Admin
 
@@ -101,7 +114,10 @@ Passwords are stored as scrypt hashes. Changing a password revokes other active 
 ## CRM data and files
 
 - D1 stores CRM accounts, cases, associations, reminders, enquiries, deletion requests, activity history, and database snapshots.
+- Cloudflare D1 does not implement database-native row-level security. The application enforces ownership in authenticated queries and case/document routes; associate responses include only collaborators on their assigned cases and omit their phone numbers.
+- `migrations/0002_security_audit_log.sql` creates an append-only, Super Admin-only audit log for sign-ins and sensitive CRM changes. Apply all migrations before deploying code that reads or writes the log.
 - Legal documents are stored in the private `CASE_DOCUMENTS` R2 bucket. The gallery accepts up to 10 supported files, 20 MiB per file, and 100 MiB total; each file is sent separately to keep Worker memory use bounded.
+- Uploads are checked against file signatures and Office ZIP contents before storage. This detects mislabeled files but is not malware scanning; keep the bucket private and scan files in a trusted, isolated workflow if that becomes a requirement.
 - Associates can request deletion; only the Super Admin can approve. Direct case deletion and approved case-deletion requests have a five-second Undo window. Document deletions remain immediate after confirmation.
 - D1 snapshots are not an independent disaster-recovery backup. Arrange and test separate backups for both D1 and R2 before storing production case records.
 - `migrations/0001_init.sql` creates the D1 schema only; it does not copy local demo data or uploaded files. The production database starts empty, so create the first Super Admin after deployment and add records through the CRM.

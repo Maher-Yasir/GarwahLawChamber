@@ -12,7 +12,7 @@ export interface SessionClaims {
 
 async function secret() {
   const s = (await cloudflareEnv()).SESSION_SECRET;
-  if (!s) throw new Error('SESSION_SECRET is required.');
+  if (!s || s.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters.');
   return s;
 }
 
@@ -45,7 +45,7 @@ export async function clearSession() {
 
 export async function readSession(): Promise<SessionClaims | null> {
   const raw = (await cookies()).get(COOKIE)?.value;
-  if (!raw) return null;
+  if (!raw || raw.length > 4096) return null;
   const dot = raw.lastIndexOf('.');
   if (dot < 0) return null;
   const payload = raw.slice(0, dot);

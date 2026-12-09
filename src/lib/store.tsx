@@ -346,7 +346,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return 'No user found with that username or email.';
       }
 
-      if (match.password !== password) {
+      const localDemoAccount = process.env.NODE_ENV === 'development' && !match.password && Boolean(password);
+      if (!localDemoAccount && match.password !== password) {
         return 'Incorrect password.';
       }
 

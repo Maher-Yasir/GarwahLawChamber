@@ -1,8 +1,34 @@
 import { NextResponse } from 'next/server';
-import { clearSession, readSession, setSession } from '@/lib/session';
-import { isLiveConfigured } from '@/lib/server-db';
+import { setSession } from '@/lib/session';
+import { authenticateActor } from '@/lib/server-authorization';
 import { Associate, Case, LogEntry, User } from '@/lib/types';
 import * as ops from '@/lib/chamber-ops';
+import { readJsonBody } from '@/lib/request-validation';
+
+const ID_PATTERN = /^[a-z0-9_-]{1,64}$/i;
+const CASE_FIELD_LIMITS: Record<string, number> = {
+  id: 64,
+  title: 255,
+  caseNo: 100,
+  court: 255,
+  judge: 120,
+  clientName: 120,
+  clientPhone: 40,
+  opposing: 255,
+  type: 100,
+  typeOther: 100,
+  fir: 100,
+  station: 100,
+  codeStation: 60,
+  district: 100,
+  tehsil: 100,
+  sections: 500,
+  stage: 100,
+  stageOther: 100,
+  next: 10,
+  decidedOn: 10,
+  outcome: 255,
+};
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -15,45 +41,76 @@ function isCasePayload(value: unknown): value is Case {
     'type', 'typeOther', 'fir', 'station', 'codeStation', 'district', 'tehsil', 'sections',
     'stage', 'stageOther', 'next', 'decidedOn', 'outcome',
   ];
-  return stringFields.every((field) => typeof value[field] === 'string') &&
+  const validStrings = stringFields.every((field) =>
+    typeof value[field] === 'string' &&
+    value[field].length <= CASE_FIELD_LIMITS[field] &&
+    (field !== 'title' || value[field].trim().length > 0),
+  );
+  const validDate = (date: string) => {
+    if (!date) return true;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+    const parsed = new Date(`${date}T00:00:00.000Z`);
+    return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
+  };
+  return validStrings &&
+    (value.id === '' || (typeof value.id === 'string' && ID_PATTERN.test(value.id))) &&
     (value.bar === 'Layyah' || value.bar === 'Multan') &&
     (value.status === 'active' || value.status === 'decided') &&
+    typeof value.next === 'string' && validDate(value.next) &&
+    typeof value.decidedOn === 'string' && validDate(value.decidedOn) &&
     Array.isArray(value.assoc) &&
-    value.assoc.every((id) => typeof id === 'string');
+    value.assoc.length <= 50 &&
+    value.assoc.every((id) => typeof id === 'string' && ID_PATTERN.test(id)) &&
+    new Set(value.assoc).size === value.assoc.length;
 }
 
 function isUserPayload(value: unknown): value is User {
-  return isRecord(value) &&
-    typeof value.id === 'string' &&
+  if (!isRecord(value)) return false;
+  return typeof value.id === 'string' &&
+    (value.id === '' || ID_PATTERN.test(value.id)) &&
     typeof value.username === 'string' &&
+    /^[a-z0-9_.-]{3,40}$/i.test(value.username) &&
     typeof value.email === 'string' &&
+    value.email.length <= 254 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email) &&
     typeof value.name === 'string' &&
+    value.name.trim().length > 0 &&
+    value.name.length <= 120 &&
     typeof value.createdAt === 'string' &&
+    value.createdAt.length <= 40 &&
     (value.role === 'superadmin' || value.role === 'associate') &&
-    (value.associateId === undefined || typeof value.associateId === 'string') &&
-    (value.password === undefined || typeof value.password === 'string') &&
-    (value.sessionVersion === undefined || typeof value.sessionVersion === 'number');
+    (value.associateId === undefined ||
+      (typeof value.associateId === 'string' && ID_PATTERN.test(value.associateId))) &&
+    (value.role !== 'associate' || typeof value.associateId === 'string') &&
+    (value.password === undefined ||
+      (typeof value.password === 'string' && value.password.length >= 8 && value.password.length <= 256)) &&
+    (value.sessionVersion === undefined ||
+      (typeof value.sessionVersion === 'number' && Number.isInteger(value.sessionVersion)));
 }
 
 export async function POST(req: Request) {
   try {
-    if (!(await isLiveConfigured())) {
-      return NextResponse.json({ error: 'Cloudflare D1 is not configured.' }, { status: 503 });
-    }
-    const session = await readSession();
-    if (!session) return NextResponse.json({ error: 'Please sign in.' }, { status: 401 });
-    const actor = await ops.getUserById(session.userId);
-    if (!actor) return NextResponse.json({ error: 'Session expired. Sign in again.' }, { status: 401 });
-    if ((actor.sessionVersion ?? 1) !== session.sessionVersion) {
-      await clearSession();
-      return NextResponse.json({ error: 'Password changed. Sign in again.' }, { status: 401 });
-    }
+    const auth = await authenticateActor(req);
+    if (!auth.authorized) return auth.response;
+    const actor = auth.actor;
 
-    const body: unknown = await req.json();
-    if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+    const parsedBody = await readJsonBody(req, 256 * 1024);
+    if (!parsedBody.ok) {
+      return NextResponse.json(
+        {
+          error: parsedBody.reason === 'too_large'
+            ? 'Request is too large.'
+            : parsedBody.reason === 'unreadable'
+              ? 'Could not read the request. Please try again.'
+              : 'Invalid request.',
+        },
+        { status: parsedBody.reason === 'too_large' ? 413 : parsedBody.reason === 'unreadable' ? 500 : 400 },
+      );
+    }
+    if (!isRecord(parsedBody.value)) {
       return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
     }
-    const { action, payload } = body as { action?: unknown; payload?: unknown };
+    const { action, payload } = parsedBody.value as { action?: unknown; payload?: unknown };
     if (typeof action !== 'string') {
       return NextResponse.json({ error: 'Invalid action.' }, { status: 400 });
     }
@@ -98,57 +155,112 @@ export async function POST(req: Request) {
             { status: 500 },
           );
         }
+        await ops.recordSecurityEvent({
+          actorId: actor.id,
+          actorRole: actor.role,
+          action: existingCase ? 'case.update' : 'case.create',
+          targetType: 'case',
+          targetId: savedCase.id,
+          outcome: 'success',
+        });
         return NextResponse.json({ data: savedCase });
       }
       case 'deleteCase':
-        if (typeof payload !== 'string') {
+        if (typeof payload !== 'string' || !ID_PATTERN.test(payload)) {
           return NextResponse.json({ error: 'Invalid case ID.' }, { status: 400 });
         }
         if (actor.role === 'associate') {
           return NextResponse.json({ error: 'Associates cannot delete cases.' }, { status: 403 });
         }
         await ops.deleteCase(payload);
+        await ops.recordSecurityEvent({
+          actorId: actor.id,
+          actorRole: actor.role,
+          action: 'case.delete',
+          targetType: 'case',
+          targetId: payload,
+          outcome: 'success',
+        });
         return NextResponse.json({ data: true });
       case 'addAssociate':
         if (actor.role !== 'superadmin') {
           return NextResponse.json({ error: 'Only the super admin can manage associates.' }, { status: 403 });
         }
-        if (!isRecord(payload) || typeof payload.name !== 'string' || typeof payload.phone !== 'string') {
+        if (
+          !isRecord(payload) ||
+          typeof payload.name !== 'string' ||
+          !payload.name.trim() ||
+          payload.name.length > 120 ||
+          typeof payload.phone !== 'string' ||
+          payload.phone.length > 40
+        ) {
           return NextResponse.json({ error: 'Invalid associate details.' }, { status: 400 });
         }
-        return NextResponse.json({ data: await ops.addAssociate(payload as Omit<Associate, 'id'>) });
+        const associate = await ops.addAssociate(payload as Omit<Associate, 'id'>);
+        await ops.recordSecurityEvent({
+          actorId: actor.id,
+          actorRole: actor.role,
+          action: 'associate.create',
+          targetType: 'associate',
+          targetId: associate.id,
+          outcome: 'success',
+        });
+        return NextResponse.json({ data: associate });
       case 'removeAssociate':
         if (actor.role !== 'superadmin') {
           return NextResponse.json({ error: 'Only the super admin can manage associates.' }, { status: 403 });
         }
-        if (typeof payload !== 'string') {
+        if (typeof payload !== 'string' || !ID_PATTERN.test(payload)) {
           return NextResponse.json({ error: 'Invalid associate ID.' }, { status: 400 });
         }
         await ops.removeAssociate(payload);
+        await ops.recordSecurityEvent({
+          actorId: actor.id,
+          actorRole: actor.role,
+          action: 'associate.delete',
+          targetType: 'associate',
+          targetId: payload,
+          outcome: 'success',
+        });
         return NextResponse.json({ data: true });
       case 'setPhone':
         if (actor.role !== 'superadmin') {
           return NextResponse.json({ error: 'Only the super admin can change the chamber phone number.' }, { status: 403 });
         }
-        if (typeof payload !== 'string') {
+        if (typeof payload !== 'string' || payload.length > 40) {
           return NextResponse.json({ error: 'Invalid phone number.' }, { status: 400 });
         }
         await ops.setPhone(payload);
+        await ops.recordSecurityEvent({
+          actorId: actor.id,
+          actorRole: actor.role,
+          action: 'settings.phone.update',
+          outcome: 'success',
+        });
         return NextResponse.json({ data: true });
       case 'addLog':
         if (
           !Array.isArray(payload) ||
+          payload.length > 100 ||
           !payload.every((entry) =>
             isRecord(entry) &&
-            typeof entry.key === 'string' &&
-            typeof entry.to === 'string' &&
-            typeof entry.num === 'string' &&
-            typeof entry.t === 'string'
+            typeof entry.key === 'string' && entry.key.length <= 64 &&
+            typeof entry.to === 'string' && entry.to.length <= 120 &&
+            typeof entry.num === 'string' && entry.num.length <= 40 &&
+            typeof entry.t === 'string' && entry.t.length <= 100
           )
         ) {
           return NextResponse.json({ error: 'Invalid reminder log.' }, { status: 400 });
         }
         await ops.addLog(payload as LogEntry[]);
+        await ops.recordSecurityEvent({
+          actorId: actor.id,
+          actorRole: actor.role,
+          action: 'reminder.log.create',
+          targetType: 'reminder',
+          targetId: String(payload.length),
+          outcome: 'success',
+        });
         return NextResponse.json({ data: true });
       case 'saveUser':
         if (actor.role !== 'superadmin') {
@@ -157,17 +269,46 @@ export async function POST(req: Request) {
         if (!isUserPayload(payload)) {
           return NextResponse.json({ error: 'Invalid user details.' }, { status: 400 });
         }
-        return NextResponse.json({ data: await ops.saveUser(payload) });
+        const user = await ops.saveUser(payload);
+        await ops.recordSecurityEvent({
+          actorId: actor.id,
+          actorRole: actor.role,
+          action: payload.id ? 'user.update' : 'user.create',
+          targetType: 'user',
+          targetId: user.id,
+          outcome: 'success',
+        });
+        return NextResponse.json({ data: user });
       case 'deleteUser':
         if (actor.role !== 'superadmin') {
           return NextResponse.json({ error: 'Only the super admin can manage users.' }, { status: 403 });
         }
-        if (typeof payload !== 'string') {
+        if (typeof payload !== 'string' || !ID_PATTERN.test(payload)) {
           return NextResponse.json({ error: 'Invalid user ID.' }, { status: 400 });
         }
         await ops.deleteUser(payload);
+        await ops.recordSecurityEvent({
+          actorId: actor.id,
+          actorRole: actor.role,
+          action: 'user.delete',
+          targetType: 'user',
+          targetId: payload,
+          outcome: 'success',
+        });
         return NextResponse.json({ data: true });
       case 'updatePassword': {
+        if (
+          !isRecord(payload) ||
+          typeof payload.userId !== 'string' ||
+          !ID_PATTERN.test(payload.userId) ||
+          typeof payload.newPass !== 'string' ||
+          payload.newPass.trim().length < 8 ||
+          payload.newPass.length > 256 ||
+          (payload.currentPass !== undefined &&
+            (typeof payload.currentPass !== 'string' || payload.currentPass.length > 256))
+        ) {
+          return NextResponse.json({ error: 'Invalid password details.' }, { status: 400 });
+        }
         const { userId, newPass, currentPass } = payload as {
           userId: string;
           newPass: string;
@@ -182,6 +323,14 @@ export async function POST(req: Request) {
           }
         }
         await ops.updatePassword(userId, newPass);
+        await ops.recordSecurityEvent({
+          actorId: actor.id,
+          actorRole: actor.role,
+          action: 'user.password.update',
+          targetType: 'user',
+          targetId: userId,
+          outcome: 'success',
+        });
         if (actor.id === userId) {
           const updated = await ops.getUserById(userId);
           if (!updated) return NextResponse.json({ error: 'User not found.' }, { status: 404 });
@@ -192,7 +341,14 @@ export async function POST(req: Request) {
       default:
         return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
     }
-  } catch (e) {
-    return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+  } catch (error) {
+    if (error instanceof ops.SecurityAuditLogError) {
+      return NextResponse.json(
+        { error: 'The CRM change was applied, but its security audit record could not be saved.' },
+        { status: 500 },
+      );
+    }
+    console.error('Chamber request failed:', error);
+    return NextResponse.json({ error: 'Could not complete the chamber request.' }, { status: 500 });
   }
 }

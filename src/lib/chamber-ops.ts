@@ -135,7 +135,22 @@ export async function loadChamber(actor: User): Promise<ChamberData> {
 
   const [caseRows, associates, settings, userRows, reminderRows] = await Promise.all([
     all<CaseRow>(casesStatement, 'Could not load cases.'),
-    all<AssociateRow>(db.prepare('SELECT id, name, phone FROM associates ORDER BY name'), 'Could not load associates.'),
+    actor.role === 'associate'
+      ? all<AssociateRow>(db.prepare(`
+        SELECT a.id, a.name, NULL AS phone
+        FROM associates a
+        WHERE EXISTS (
+          SELECT 1
+          FROM case_associates own
+          JOIN case_associates shared ON shared.case_id = own.case_id
+          WHERE own.associate_id = ? AND shared.associate_id = a.id
+        )
+        ORDER BY a.name
+      `).bind(actor.associateId ?? ''), 'Could not load associates.')
+      : all<AssociateRow>(
+        db.prepare('SELECT id, name, phone FROM associates ORDER BY name'),
+        'Could not load associates.',
+      ),
     first<{ value: string | null }>(
       db.prepare('SELECT value FROM settings WHERE key = ?').bind('advocate_phone'),
       'Could not load chamber settings.',
@@ -179,6 +194,64 @@ export async function loadChamber(actor: User): Promise<ChamberData> {
       t: new Date(row.sent_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
     })),
   };
+}
+
+export type SecurityAuditEvent = {
+  id: string;
+  actor_id: string | null;
+  actor_role: User['role'] | null;
+  action: string;
+  target_type: string | null;
+  target_id: string | null;
+  outcome: 'success' | 'denied' | 'failure';
+  created_at: string;
+};
+
+export class SecurityAuditLogError extends Error {
+  constructor() {
+    super('Could not write a security audit event.');
+    this.name = 'SecurityAuditLogError';
+  }
+}
+
+export async function recordSecurityEvent(event: {
+  actorId?: string | null;
+  actorRole?: User['role'] | null;
+  action: string;
+  targetType?: string | null;
+  targetId?: string | null;
+  outcome: SecurityAuditEvent['outcome'];
+}) {
+  try {
+    const db = await serviceDb();
+    const result = await db.prepare(`
+      INSERT INTO security_audit_log (id, actor_id, actor_role, action, target_type, target_id, outcome)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).bind(
+      crypto.randomUUID(),
+      event.actorId ?? null,
+      event.actorRole ?? null,
+      event.action.slice(0, 80),
+      event.targetType?.slice(0, 40) ?? null,
+      event.targetId?.slice(0, 120) ?? null,
+      event.outcome,
+    ).run();
+    assertSuccess(result, 'Could not record the security event.');
+  } catch (error) {
+    console.error('Could not write the CRM security audit event:', error);
+    throw new SecurityAuditLogError();
+  }
+}
+
+export async function getSecurityEvents(limit = 100): Promise<SecurityAuditEvent[]> {
+  const db = await serviceDb();
+  return all<SecurityAuditEvent>(
+    db.prepare(`
+      SELECT id, actor_id, actor_role, action, target_type, target_id, outcome, created_at
+      FROM security_audit_log ORDER BY created_at DESC, id DESC LIMIT ?
+    `).bind(Math.min(Math.max(Math.trunc(limit), 1), 100)),
+    'Could not load the security audit log.',
+  );
 }
 
 export async function getCaseById(id: string): Promise<Case | null> {

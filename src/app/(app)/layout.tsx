@@ -20,8 +20,17 @@ const BASE_NAV = [
   ['/reminders', 'Reminders'],
 ] as const;
 
+const SUPERADMIN_ROUTES = ['/enquiries', '/deletion-requests', '/users', '/security-log'] as const;
+
 function renderNavIcon(href: string) {
   switch (href) {
+    case '/security-log':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 3 3 7v5c0 5 3.8 8 9 9 5.2-1 9-4 9-9V7l-9-4Z"/>
+          <path d="M12 8v4l2.5 1.5"/>
+        </svg>
+      );
     case '/deletion-requests':
       return (
         <svg viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -105,6 +114,16 @@ export default function Shell({ children }: { children: ReactNode }) {
   const [pendingDeletionCount, setPendingDeletionCount] = useState(0);
 
   useEffect(() => { if (ready && !authed) router.replace('/login'); }, [ready, authed, router]);
+  useEffect(() => {
+    if (
+      ready &&
+      authed &&
+      currentUser?.role !== 'superadmin' &&
+      SUPERADMIN_ROUTES.some((route) => path.startsWith(route))
+    ) {
+      router.replace('/dashboard');
+    }
+  }, [ready, authed, currentUser?.role, path, router]);
   useEffect(() => { setOpen(false); }, [path]);
   useEffect(() => {
     if (!ready || !authed || currentUser?.role !== 'superadmin' || !LIVE) {
@@ -137,8 +156,10 @@ export default function Shell({ children }: { children: ReactNode }) {
   if (!ready || !authed) return null;
 
   const isSuperAdmin = currentUser?.role === 'superadmin';
+  const isRestrictedRoute = SUPERADMIN_ROUTES.some((route) => path.startsWith(route));
+  if (isRestrictedRoute && !isSuperAdmin) return null;
   const navItems = isSuperAdmin
-    ? [...BASE_NAV, ['/enquiries', 'Enquiries'] as const, ['/deletion-requests', 'Deletion requests'] as const, ['/users', 'Users'] as const]
+    ? [...BASE_NAV, ['/enquiries', 'Enquiries'] as const, ['/deletion-requests', 'Deletion requests'] as const, ['/users', 'Users'] as const, ['/security-log', 'Security log'] as const]
     : BASE_NAV;
 
   const title = navItems.find((n) => path.startsWith(n[0]))?.[1] ?? '';

@@ -1,25 +1,14 @@
 import { NextResponse } from 'next/server';
-import { clearSession, readSession } from '@/lib/session';
-import { getUserById } from '@/lib/chamber-ops';
-import { isLiveConfigured, serviceDb } from '@/lib/server-db';
+import { authenticateActor } from '@/lib/server-authorization';
+import { serviceDb } from '@/lib/server-db';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
-  if (!(await isLiveConfigured())) {
-    return NextResponse.json({ error: 'Cloudflare D1 is not configured.' }, { status: 503 });
-  }
-
+export async function GET(req: Request) {
   try {
-    const session = await readSession();
-    if (!session) return NextResponse.json({ error: 'Please sign in.' }, { status: 401 });
-
-    const actor = await getUserById(session.userId);
-    if (!actor) return NextResponse.json({ error: 'Session expired. Sign in again.' }, { status: 401 });
-    if ((actor.sessionVersion ?? 1) !== session.sessionVersion) {
-      await clearSession();
-      return NextResponse.json({ error: 'Password changed. Sign in again.' }, { status: 401 });
-    }
+    const auth = await authenticateActor(req);
+    if (!auth.authorized) return auth.response;
+    const actor = auth.actor;
     if (actor.role !== 'superadmin') {
       return NextResponse.json({ error: 'Only the Super Admin can access enquiries.' }, { status: 403 });
     }

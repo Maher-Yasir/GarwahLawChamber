@@ -19,7 +19,7 @@ function contentDisposition(fileName: string, download: boolean) {
 export async function GET(req: Request, { params }: RouteContext) {
   try {
     const { caseId, documentId } = await params;
-    const auth = await authenticateActor();
+    const auth = await authenticateActor(req);
     if (!auth.authorized) return auth.response;
 
     const access = await authorizeCaseAccess(auth.actor, caseId);
@@ -56,10 +56,10 @@ export async function GET(req: Request, { params }: RouteContext) {
   }
 }
 
-export async function DELETE(_req: Request, { params }: RouteContext) {
+export async function DELETE(req: Request, { params }: RouteContext) {
   try {
     const { caseId, documentId } = await params;
-    const auth = await authenticateActor();
+    const auth = await authenticateActor(req);
     if (!auth.authorized) return auth.response;
     if (auth.actor.role !== 'superadmin') {
       return NextResponse.json({ error: 'Request Super Admin approval to delete this document.' }, { status: 403 });
@@ -97,8 +97,22 @@ export async function DELETE(_req: Request, { params }: RouteContext) {
       );
     }
 
+    await ops.recordSecurityEvent({
+      actorId: auth.actor.id,
+      actorRole: auth.actor.role,
+      action: 'document.delete',
+      targetType: 'document',
+      targetId: documentId,
+      outcome: 'success',
+    });
     return NextResponse.json({ data: true });
   } catch (error) {
+    if (error instanceof ops.SecurityAuditLogError) {
+      return NextResponse.json(
+        { error: 'The document was deleted, but its security audit record could not be saved.' },
+        { status: 500 },
+      );
+    }
     console.error('Case document deletion failed:', error);
     return NextResponse.json({ error: 'Could not delete this document.' }, { status: 500 });
   }

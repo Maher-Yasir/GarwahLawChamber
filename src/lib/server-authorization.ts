@@ -2,13 +2,23 @@ import { NextResponse } from 'next/server';
 import { clearSession, readSession } from '@/lib/session';
 import { getCaseById, getUserById } from '@/lib/chamber-ops';
 import { isLiveConfigured } from '@/lib/server-db';
+import { checkRateLimit, RateLimitGroup, rejectCrossOriginRequest } from '@/lib/rate-limit';
 import { Case, User } from '@/lib/types';
 
 export type ActorAuth =
   | { authorized: true; actor: User }
   | { authorized: false; response: NextResponse };
 
-export async function authenticateActor(): Promise<ActorAuth> {
+export async function authenticateActor(
+  request: Request,
+  limitGroup: RateLimitGroup = 'api',
+): Promise<ActorAuth> {
+  const rateLimitResponse = await checkRateLimit(request, limitGroup);
+  if (rateLimitResponse) return { authorized: false, response: rateLimitResponse };
+
+  const originResponse = rejectCrossOriginRequest(request);
+  if (originResponse) return { authorized: false, response: originResponse };
+
   if (!(await isLiveConfigured())) {
     return {
       authorized: false,

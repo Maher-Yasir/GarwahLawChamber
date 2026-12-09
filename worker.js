@@ -7,6 +7,16 @@ const CRON_PATHS = {
 
 export default {
   fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (
+      url.protocol === 'http:' &&
+      url.hostname !== 'localhost' &&
+      url.hostname !== '127.0.0.1' &&
+      !url.hostname.endsWith('.internal')
+    ) {
+      url.protocol = 'https:';
+      return Response.redirect(url, 308);
+    }
     return openNextWorker.fetch(request, env, ctx);
   },
 
@@ -16,8 +26,8 @@ export default {
       console.error(`Unknown scheduled trigger: ${controller.cron}`);
       return;
     }
-    if (!env.CRON_SECRET) {
-      throw new Error('CRON_SECRET is required for scheduled tasks.');
+    if (!env.CRON_SECRET || env.CRON_SECRET.length < 32) {
+      throw new Error('A CRON_SECRET of at least 32 characters is required for scheduled tasks.');
     }
 
     const request = new Request(`https://garwah-law-chamber.internal${path}`, {

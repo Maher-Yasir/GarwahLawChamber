@@ -2,3 +2,5 @@ NEXTJS_ENV=development
 SESSION_SECRET=replace-with-a-random-secret-at-least-32-characters
 INITIAL_ADMIN_SETUP_SECRET=replace-with-a-different-random-secret-at-least-32-characters
 CRON_SECRET=replace-with-a-random-secret-at-least-32-characters
+TURNSTILE_SITE_KEY=replace-with-a-turnstile-site-key
+TURNSTILE_SECRET_KEY=replace-with-a-turnstile-secret-key

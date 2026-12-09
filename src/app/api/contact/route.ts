@@ -1,13 +1,54 @@
 import { NextResponse } from 'next/server';
 import { cloudflareEnv, isLiveConfigured, serviceDb } from '@/lib/server-db';
+import { checkRateLimit, rejectCrossOriginRequest } from '@/lib/rate-limit';
+import { readJsonBody } from '@/lib/request-validation';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+type TurnstileResult = { success: boolean; hostname?: string; action?: string };
+
 function cleanText(value: unknown): string {
   return typeof value === 'string' ? value.replace(/\0/g, '').trim() : '';
+}
+
+export async function GET(req: Request) {
+  const rateLimitResponse = await checkRateLimit(req, 'api');
+  if (rateLimitResponse) return rateLimitResponse;
+  try {
+    const siteKey = (await cloudflareEnv()).TURNSTILE_SITE_KEY?.trim();
+    if (!siteKey) {
+      return NextResponse.json({ status: 'captcha_unavailable' }, { status: 503 });
+    }
+    return NextResponse.json(
+      { siteKey },
+      { headers: { 'Cache-Control': 'no-store' } },
+    );
+  } catch (error) {
+    console.error('Could not load contact verification configuration:', error);
+    return NextResponse.json({ status: 'captcha_unavailable' }, { status: 503 });
+  }
+}
+
+async function verifyTurnstile(request: Request, token: string, secret: string): Promise<boolean> {
+  const form = new URLSearchParams({
+    secret,
+    response: token,
+    remoteip: request.headers.get('cf-connecting-ip')?.trim() ?? '',
+  });
+  const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: form,
+    signal: AbortSignal.timeout(5_000),
+  });
+  if (!response.ok) throw new Error(`Turnstile returned HTTP ${response.status}.`);
+  const result = await response.json() as TurnstileResult;
+  return result.success === true &&
+    result.hostname === new URL(request.url).hostname &&
+    result.action === 'contact';
 }
 
 async function updateEmailStatus(
@@ -22,16 +63,34 @@ async function updateEmailStatus(
 }
 
 export async function POST(req: Request) {
+  const rateLimitResponse = await checkRateLimit(req, 'public');
+  if (rateLimitResponse) return rateLimitResponse;
+  const originResponse = rejectCrossOriginRequest(req);
+  if (originResponse) return originResponse;
+  let turnstileEnv: CloudflareEnv;
+  try {
+    turnstileEnv = await cloudflareEnv();
+  } catch (error) {
+    console.error('Could not load contact verification configuration:', error);
+    return NextResponse.json({ status: 'captcha_unavailable' }, { status: 503 });
+  }
+  const siteKey = turnstileEnv.TURNSTILE_SITE_KEY?.trim();
+  const secretKey = turnstileEnv.TURNSTILE_SECRET_KEY?.trim();
+  if (!siteKey || !secretKey) {
+    return NextResponse.json({ status: 'captcha_unavailable' }, { status: 503 });
+  }
   if (!(await isLiveConfigured())) {
     return NextResponse.json({ status: 'database_unavailable' }, { status: 503 });
   }
 
-  let rawBody: unknown;
-  try {
-    rawBody = await req.json();
-  } catch {
-    return NextResponse.json({ status: 'invalid_input' }, { status: 400 });
+  const parsedBody = await readJsonBody(req, 16 * 1024);
+  if (!parsedBody.ok) {
+    return NextResponse.json(
+      { status: parsedBody.reason === 'unreadable' ? 'request_failed' : 'invalid_input' },
+      { status: parsedBody.reason === 'too_large' ? 413 : parsedBody.reason === 'unreadable' ? 500 : 400 },
+    );
   }
+  const rawBody = parsedBody.value;
   if (typeof rawBody !== 'object' || rawBody === null || Array.isArray(rawBody)) {
     return NextResponse.json({ status: 'invalid_input' }, { status: 400 });
   }
@@ -42,6 +101,7 @@ export async function POST(req: Request) {
   const phone = cleanText(body.phone);
   const subject = cleanText(body.subject).replace(/[\r\n]+/g, ' ');
   const message = cleanText(body.message);
+  const captchaToken = typeof body.captchaToken === 'string' ? body.captchaToken.trim() : '';
   const locale = body.locale;
 
   if (
@@ -50,9 +110,19 @@ export async function POST(req: Request) {
     phone.length > 40 ||
     subject.length < 1 || subject.length > 160 ||
     message.length < 1 || message.length > 5000 ||
+    !captchaToken || captchaToken.length > 2048 ||
     (locale !== 'en' && locale !== 'ur')
   ) {
     return NextResponse.json({ status: 'invalid_input' }, { status: 400 });
+  }
+
+  try {
+    if (!(await verifyTurnstile(req, captchaToken, secretKey))) {
+      return NextResponse.json({ status: 'captcha_failed' }, { status: 403 });
+    }
+  } catch (error) {
+    console.error('Contact verification failed:', error);
+    return NextResponse.json({ status: 'captcha_unavailable' }, { status: 503 });
   }
 
   try {

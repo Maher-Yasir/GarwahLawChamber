@@ -25,5 +25,9 @@
   },
   "optionalDependencies": {
     "@next/swc-linux-x64-gnu": "^15.5.29"
+  },
+  "overrides": {
+    "postcss": "8.5.34",
+    "terser": "5.51.4"
   }
 }

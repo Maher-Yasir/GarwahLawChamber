@@ -57,7 +57,7 @@
 
 html {
   scroll-padding-top: env(safe-area-inset-top, 0px);
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100%;
 }
 
@@ -91,10 +91,11 @@ body {
   background-attachment: fixed;
   color: var(--ink);
   font: 16px/1.65 var(--body);
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100%;
   min-height: 100vh;
   min-height: -webkit-fill-available;
+  min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -217,6 +218,7 @@ button {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 @media (min-width: 1024px) {
@@ -417,8 +419,8 @@ a.nav.on svg {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   flex: 0 0 38px;
   border: 1px solid var(--line-strong);
   border-radius: 50%;
@@ -1208,6 +1210,7 @@ dialog {
   color: var(--ink);
   width: min(580px, 94vw);
   max-height: 90vh;
+  max-height: 90dvh;
   padding: 26px;
   box-shadow: var(--shadow-lg);
 }
@@ -1371,6 +1374,7 @@ dialog::backdrop {
 
 .lg {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: 24px;
@@ -3536,6 +3540,11 @@ body:has(.portfolio) .justice-watermark {
   gap: 16px;
 }
 
+.cf-turnstile {
+  max-width: 100%;
+  margin-bottom: 14px;
+}
+
 .portfolio-contact-form-grid label {
   display: grid;
   gap: 7px;
@@ -3604,7 +3613,10 @@ body:has(.portfolio) .justice-watermark {
   color: #956324;
 }
 
-.portfolio-contact-form-status-error {
+.portfolio-contact-form-status-error,
+.portfolio-contact-form-status-captcha_unavailable,
+.portfolio-contact-form-status-captcha_required,
+.portfolio-contact-form-status-rate_limited {
   color: #a53d3d;
 }
 
@@ -4098,7 +4110,10 @@ body:has(.portfolio[data-theme="dark"]) .justice-watermark {
   color: #e0b66f;
 }
 
-.portfolio[data-theme="dark"] .portfolio-contact-form-status-error {
+.portfolio[data-theme="dark"] .portfolio-contact-form-status-error,
+.portfolio[data-theme="dark"] .portfolio-contact-form-status-captcha_unavailable,
+.portfolio[data-theme="dark"] .portfolio-contact-form-status-captcha_required,
+.portfolio[data-theme="dark"] .portfolio-contact-form-status-rate_limited {
   color: #f08a8a;
 }
 
@@ -4876,9 +4891,9 @@ body:has(.portfolio[data-theme="dark"]) .justice-watermark {
   .portfolio-menu-toggle {
     display: inline-grid;
     place-items: center;
-    flex: 0 0 38px;
-    width: 38px;
-    height: 38px;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
     padding: 0;
     border: 0;
     border-radius: 8px;
@@ -4950,12 +4965,42 @@ body:has(.portfolio[data-theme="dark"]) .justice-watermark {
     position: fixed;
     inset: 0;
     z-index: 1004;
-    width: 100vw;
     height: 100vh;
     height: 100dvh;
+    width: auto;
     padding: 0;
     border: 0;
     background: rgba(7, 10, 8, 0.66);
     cursor: pointer;
+  }
+}
+
+@media (max-width: 600px) {
+  button {
+    min-height: 44px;
+  }
+
+  .portfolio-login,
+  .portfolio-footer-login {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea,
+  .lg input,
+  .portfolio-contact-form input,
+  .portfolio-contact-form textarea {
+    font-size: 16px;
+  }
+
+  .case-dialog select {
+    font-size: 16px !important;
+  }
+
+  .portfolio-page .portfolio-about-practice {
+    margin-inline: -22px;
   }
 }

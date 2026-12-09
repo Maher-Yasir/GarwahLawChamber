@@ -3,10 +3,11 @@ import { authenticateActor, authorizeCaseAccess } from '@/lib/server-authorizati
 import { caseDocumentsBucket } from '@/lib/case-files';
 import { serviceDb } from '@/lib/server-db';
 import * as ops from '@/lib/chamber-ops';
+import { readJsonBody } from '@/lib/request-validation';
 
 export const dynamic = 'force-dynamic';
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ID_PATTERN = /^[a-z0-9_-]{1,64}$/i;
 
 type DeletionRequestRow = {
   id: string;
@@ -21,7 +22,7 @@ type DeletionRequestRow = {
 
 export async function GET(req: Request) {
   try {
-    const auth = await authenticateActor();
+    const auth = await authenticateActor(req);
     if (!auth.authorized) return auth.response;
     if (auth.actor.role !== 'superadmin') {
       return NextResponse.json({ error: 'Only the Super Admin can review deletion requests.' }, { status: 403 });
@@ -52,18 +53,26 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const auth = await authenticateActor();
+    const auth = await authenticateActor(req);
     if (!auth.authorized) return auth.response;
     if (auth.actor.role !== 'associate') {
       return NextResponse.json({ error: 'The Super Admin can delete items directly.' }, { status: 403 });
     }
 
-    let body: unknown;
-    try {
-      body = await req.json();
-    } catch {
-      return NextResponse.json({ error: 'Invalid deletion request.' }, { status: 400 });
+    const parsedBody = await readJsonBody(req, 16 * 1024);
+    if (!parsedBody.ok) {
+      return NextResponse.json(
+        {
+          error: parsedBody.reason === 'too_large'
+            ? 'Request is too large.'
+            : parsedBody.reason === 'unreadable'
+              ? 'Could not read the request. Please try again.'
+              : 'Invalid deletion request.',
+        },
+        { status: parsedBody.reason === 'too_large' ? 413 : parsedBody.reason === 'unreadable' ? 500 : 400 },
+      );
     }
+    const body = parsedBody.value;
     if (typeof body !== 'object' || body === null || Array.isArray(body)) {
       return NextResponse.json({ error: 'Invalid deletion request.' }, { status: 400 });
     }
@@ -74,8 +83,8 @@ export async function POST(req: Request) {
     const documentId = typeof payload.documentId === 'string' ? payload.documentId : '';
     if (
       (targetType !== 'case' && targetType !== 'document') ||
-      !UUID_PATTERN.test(caseId) ||
-      (targetType === 'document' && !UUID_PATTERN.test(documentId)) ||
+      !ID_PATTERN.test(caseId) ||
+      (targetType === 'document' && !ID_PATTERN.test(documentId)) ||
       (targetType === 'case' && documentId)
     ) {
       return NextResponse.json({ error: 'Invalid deletion request.' }, { status: 400 });
@@ -144,9 +153,23 @@ export async function POST(req: Request) {
         { status: 500 },
       );
     }
+    await ops.recordSecurityEvent({
+      actorId: auth.actor.id,
+      actorRole: auth.actor.role,
+      action: 'deletion.request',
+      targetType,
+      targetId: targetType === 'case' ? caseId : documentId,
+      outcome: 'success',
+    });
 
     return NextResponse.json({ data: { id } }, { status: 201 });
   } catch (error) {
+    if (error instanceof ops.SecurityAuditLogError) {
+      return NextResponse.json(
+        { error: 'The deletion change was applied, but its security audit record could not be saved.' },
+        { status: 500 },
+      );
+    }
     console.error('Deletion request creation failed:', error);
     return NextResponse.json({ error: 'Could not request deletion.' }, { status: 500 });
   }
@@ -154,18 +177,26 @@ export async function POST(req: Request) {
 
 export async function PATCH(req: Request) {
   try {
-    const auth = await authenticateActor();
+    const auth = await authenticateActor(req);
     if (!auth.authorized) return auth.response;
     if (auth.actor.role !== 'superadmin') {
       return NextResponse.json({ error: 'Only the Super Admin can review deletion requests.' }, { status: 403 });
     }
 
-    let body: unknown;
-    try {
-      body = await req.json();
-    } catch {
-      return NextResponse.json({ error: 'Invalid deletion decision.' }, { status: 400 });
+    const parsedBody = await readJsonBody(req, 16 * 1024);
+    if (!parsedBody.ok) {
+      return NextResponse.json(
+        {
+          error: parsedBody.reason === 'too_large'
+            ? 'Request is too large.'
+            : parsedBody.reason === 'unreadable'
+              ? 'Could not read the request. Please try again.'
+              : 'Invalid deletion decision.',
+        },
+        { status: parsedBody.reason === 'too_large' ? 413 : parsedBody.reason === 'unreadable' ? 500 : 400 },
+      );
     }
+    const body = parsedBody.value;
     if (typeof body !== 'object' || body === null || Array.isArray(body)) {
       return NextResponse.json({ error: 'Invalid deletion decision.' }, { status: 400 });
     }
@@ -173,7 +204,7 @@ export async function PATCH(req: Request) {
     const payload = body as Record<string, unknown>;
     const requestId = typeof payload.requestId === 'string' ? payload.requestId : '';
     const decision = payload.decision;
-    if (!UUID_PATTERN.test(requestId) || (decision !== 'approve' && decision !== 'reject')) {
+    if (!ID_PATTERN.test(requestId) || (decision !== 'approve' && decision !== 'reject')) {
       return NextResponse.json({ error: 'Invalid deletion decision.' }, { status: 400 });
     }
 
@@ -250,8 +281,22 @@ export async function PATCH(req: Request) {
       }
     }
 
+    await ops.recordSecurityEvent({
+      actorId: auth.actor.id,
+      actorRole: auth.actor.role,
+      action: `deletion.${decision}`,
+      targetType: request.target_type,
+      targetId: request.target_type === 'case' ? request.case_id : request.document_id,
+      outcome: 'success',
+    });
     return NextResponse.json({ data: true });
   } catch (error) {
+    if (error instanceof ops.SecurityAuditLogError) {
+      return NextResponse.json(
+        { error: 'The deletion decision was applied, but its security audit record could not be saved.' },
+        { status: 500 },
+      );
+    }
     console.error('Deletion request review failed:', error);
     return NextResponse.json({ error: 'Could not review this request.' }, { status: 500 });
   }
