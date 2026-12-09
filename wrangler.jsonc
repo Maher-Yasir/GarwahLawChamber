@@ -3,6 +3,17 @@
   "name": "garwah-law-chamber",
   "account_id": "beef512452687d22f8781ed73a433b1e",
   "main": "worker.js",
+  "workers_dev": true,
+  "routes": [
+    {
+      "pattern": "garwahlawchamber.com/*",
+      "zone_name": "garwahlawchamber.com"
+    },
+    {
+      "pattern": "www.garwahlawchamber.com/*",
+      "zone_name": "garwahlawchamber.com"
+    }
+  ],
   "compatibility_date": "2026-11-24",
   "compatibility_flags": [
     "nodejs_compat",

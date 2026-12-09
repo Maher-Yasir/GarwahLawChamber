@@ -78,11 +78,11 @@ For production-runtime testing with local Cloudflare bindings:
 
    The Worker has daily reminder and backup triggers at 13:00 and 14:00 UTC respectively (18:00 and 19:00 Pakistan time). The wrapper in `worker.js` routes these events to the protected API handlers. Scheduled triggers run only after the Worker has been deployed.
 
-## Custom domain (pending propagation)
+## Custom domain
 
-The domain purchased through Hostinger does not need to be purchased again. It has been added to the Cloudflare Free plan, and its registrar nameservers were changed to `keira.ns.cloudflare.com` and `sonny.ns.cloudflare.com`. Public DNS is still returning the former Hostinger nameservers, so the zone is not active yet. Cloudflare imported the existing DNS records, including the mail-related records; keep them unless the mail setup is deliberately changed.
+The domain purchased through Hostinger is connected to the Cloudflare Free plan using `keira.ns.cloudflare.com` and `sonny.ns.cloudflare.com`. Worker routes serve both `garwahlawchamber.com` and `www.garwahlawchamber.com`; the existing proxied web DNS records remain in place and the imported mail-related records were preserved. The Turnstile widget allows both hostnames.
 
-After Cloudflare marks the zone active, attach `garwahlawchamber.com` and `www.garwahlawchamber.com` to this Worker as custom domains, enable Cloudflare HTTPS redirection, then verify TLS, HTTPS redirects, security headers, and contact verification on both hostnames. The Turnstile widget already allows both hostnames. Do not extend HSTS to subdomains or request preload until HTTPS behavior is verified.
+Both custom hostnames were verified to return the site over HTTPS with the configured security headers. Do not extend HSTS to subdomains or request preload until HTTPS behavior is verified for any future subdomains.
 
 ## Create the first Super Admin
 
