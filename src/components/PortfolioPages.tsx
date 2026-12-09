@@ -30,35 +30,35 @@ const CHAMBERS = [
 
 const PRACTICE_AREAS = [
   {
-    title: { en: 'Civil & land revenue', ur: 'دیوانی و مال گزاری' },
+    title: { en: 'Civil & Land Revenue', ur: 'دیوانی و مال گزاری' },
     description: {
       en: 'Declaration, possession, partition and specific relief; mutation matters and appeals before the Board of Revenue, Punjab.',
       ur: 'اعلانیہ دعوے، قبضہ، تقسیم اور مخصوص داد رسی؛ انتقال کے معاملات اور بورڈ آف ریونیو پنجاب میں اپیلیں۔',
     },
   },
   {
-    title: { en: 'Constitutional & service', ur: 'آئینی و سروس معاملات' },
+    title: { en: 'Constitutional & Service', ur: 'آئینی و سروس معاملات' },
     description: {
       en: 'Constitutional petitions under Article 199 and service, pension and employment matters before the Lahore High Court.',
       ur: 'آئین کے آرٹیکل 199 کے تحت آئینی درخواستیں، اور لاہور ہائی کورٹ میں سروس، پنشن اور ملازمت کے معاملات۔',
     },
   },
   {
-    title: { en: 'Commercial & banking', ur: 'تجارتی و بینکاری معاملات' },
+    title: { en: 'Commercial & Banking', ur: 'تجارتی و بینکاری معاملات' },
     description: {
       en: 'Recovery and contractual disputes before the Banking Courts, with advisory work informed by commercial-law study.',
       ur: 'بینکاری عدالتوں میں ریکوری اور معاہداتی تنازعات، نیز تجارتی قانون کے مطالعے پر مبنی قانونی مشاورت۔',
     },
   },
   {
-    title: { en: 'Employment & labour', ur: 'ملازمت و محنت کے معاملات' },
+    title: { en: 'Employment & Labour', ur: 'ملازمت و محنت کے معاملات' },
     description: {
       en: 'Employment-contract and whistle-blower claims before the Labour Courts, an area also examined in counsel’s LL.M. thesis.',
       ur: 'لیبر کورٹس میں ملازمت کے معاہدوں اور مفادِ عامہ میں انکشاف کرنے والوں کے دعوے؛ یہ موضوع وکیل کے ایل ایل ایم مقالے میں بھی زیرِ مطالعہ رہا۔',
     },
   },
   {
-    title: { en: 'Succession & inheritance', ur: 'جانشینی و وراثت' },
+    title: { en: 'Succession & Inheritance', ur: 'جانشینی و وراثت' },
     description: {
       en: 'Succession certificates, letters of administration and inheritance partition under the Succession Act, 1925.',
       ur: 'Succession Act, 1925 کے تحت جانشینی سرٹیفکیٹ، خطوطِ انتظام اور وراثتی تقسیم کے معاملات۔',
@@ -621,8 +621,8 @@ export function PortfolioAbout() {
       </section>
       <section className="portfolio-practice portfolio-about-practice">
         <div className="portfolio-section-heading">
-          <p className="portfolio-eyebrow"><span /> {ur ? 'پریکٹس کے شعبے' : 'PARTICULARS OF PRACTICE'}</p>
-          <h2>{ur ? <>جنوبی پنجاب میں<br /><em>وکالت اور نمائندگی۔</em></> : <>Advocacy across<br /><em>South Punjab.</em></>}</h2>
+          <p className="portfolio-eyebrow"><span /> {ur ? 'پریکٹس کے شعبے' : 'Particulars Of Practice'}</p>
+          <h2>{ur ? <>جنوبی پنجاب میں<br /><em>وکالت اور نمائندگی۔</em></> : <>Advocacy Across<br /><em>South Punjab.</em></>}</h2>
         </div>
         <div className="portfolio-practice-list">
           {PRACTICE_AREAS.map((area, index) => (

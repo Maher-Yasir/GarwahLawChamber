@@ -1,20 +1,13 @@
 import { notFound } from 'next/navigation';
 import { PortfolioBlogPost } from '@/components/PortfolioPages';
-
-const blogSlugs = [
-  'prepare-for-a-legal-consultation',
-  'organize-your-case-documents',
-  'responding-to-a-legal-notice',
-  'build-a-clear-document-timeline',
-  'prepare-for-a-court-appearance',
-];
+import { PUBLIC_BLOG_SLUGS } from '@/lib/blog-slugs';
 
 export function generateStaticParams() {
-  return blogSlugs.map((slug) => ({ slug }));
+  return PUBLIC_BLOG_SLUGS.map((slug) => ({ slug }));
 }
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  if (!blogSlugs.includes(slug)) notFound();
+  if (!PUBLIC_BLOG_SLUGS.includes(slug)) notFound();
   return <PortfolioBlogPost slug={slug} />;
 }
